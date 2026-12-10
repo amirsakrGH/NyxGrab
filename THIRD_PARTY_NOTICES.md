@@ -15,4 +15,4 @@ each under its own license.
 | [H.NotifyIcon.Wpf](https://github.com/HavenDV/H.NotifyIcon) | System tray icon | MIT |
 
 **FFmpeg and the GPL.** The release binaries ship an unmodified GPL v3 FFmpeg build as a separate executable that NyxGrab
-launches as a child process. If you build NyxGrab yourself (`scripts/fetch-tools.ps1`) you can substitute any FFmpeg build.
+launches as a child process. If you build NyxGrab yourself (`scripts/fetch-tools.ps1`) you can substitute any FFmpeg build (change the pinned version and SHA256 at the top of the script).

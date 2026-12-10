@@ -1,7 +1,10 @@
 ; Per-user installer: no admin rights, installs to %LocalAppData%\Programs\NyxGrab.
 ; Build with scripts\publish.ps1 (needs dist\NyxGrab from `dotnet publish`).
 #define AppName "NyxGrab"
-#define AppVersion "1.1.0"
+; The version lives only in src\NyxGrab\NyxGrab.csproj; publish.ps1 passes it as /DAppVersion=...
+#ifndef AppVersion
+  #error AppVersion is not set: build with scripts\publish.ps1
+#endif
 
 [Setup]
 AppId={{B6C4F2A1-7E3D-4C59-9A18-5D0E2F7A9B31}

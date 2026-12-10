@@ -46,7 +46,7 @@ powershell -ExecutionPolicy Bypass -File scripts\fetch-tools.ps1
 dotnet run --project src\NyxGrab
 ```
 
-السكربت الأول ينزّل `yt-dlp` و`ffmpeg` وخط Cairo. لبناء المثبّت والنسخة المحمولة شغّل `scripts\publish.ps1` (المثبّت يحتاج [Inno Setup 6](https://jrsoftware.org/isinfo.php)).
+السكربت الأول ينزّل `yt-dlp` و`ffmpeg` بإصدارات محددة ويتحقق من بصمة SHA256 لكل ملف. لبناء المثبّت والنسخة المحمولة شغّل `scripts\publish.ps1` (المثبّت يحتاج [Inno Setup 6](https://jrsoftware.org/isinfo.php)).
 
 ---
 
@@ -67,7 +67,7 @@ NyxGrab is a small Windows app for downloading video and audio from YouTube. Pas
 Get the installer or the portable zip from [Releases](https://github.com/amirsakrGH/NyxGrab/releases). No .NET runtime or admin rights needed.
 
 ### Build
-You need the .NET 10 SDK on Windows. Run `scripts\fetch-tools.ps1` once (it downloads `yt-dlp`, `ffmpeg` and the Cairo font), then `dotnet run --project src\NyxGrab`.
+You need the .NET 10 SDK on Windows. Run `scripts\fetch-tools.ps1` once (it downloads pinned `yt-dlp` and `ffmpeg` builds and checks their SHA256), then `dotnet run --project src\NyxGrab`.
 `dotnet test NyxGrab.slnx --filter "Category!=Network"` runs the offline tests. The others download from YouTube.
 
 ## Notes

@@ -14,6 +14,13 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
+      - name: Check tag matches the csproj version
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          $v = (dotnet msbuild src/NyxGrab/NyxGrab.csproj -getProperty:Version).Trim()
+          if ("v$v" -ne $env:TAG) { throw "Tag $env:TAG does not match the csproj Version $v. Bump <Version> in NyxGrab.csproj first." }
       - name: Install Inno Setup
         run: choco install innosetup -y --no-progress
       - name: Build installer and portable zip
