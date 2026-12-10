@@ -1,0 +1,61 @@
+using System.IO;
+using System.Windows;
+using Microsoft.Extensions.DependencyInjection;
+using NyxGrab.Services;
+using NyxGrab.ViewModels;
+using NyxGrab.Views;
+
+namespace NyxGrab;
+
+public partial class App : Application
+{
+    public static IServiceProvider Services { get; private set; } = null!;
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        Services = new ServiceCollection()
+            .AddSingleton<SettingsService>()
+            .AddSingleton<ThemeService>()
+            .AddSingleton<LocalizationService>()
+            .AddSingleton<MediaInfoService>()
+            .AddSingleton<DownloadEngineService>()
+            .AddSingleton<DownloadQueueService>()
+            .AddSingleton<EngineService>()
+            .AddSingleton<HistoryService>()
+            .AddSingleton<PostActionService>()
+            .AddSingleton<TrayService>()
+            .AddTransient<HistoryViewModel>()
+            .AddTransient<HistoryWindow>()
+            .AddSingleton<MainViewModel>()
+            .AddTransient<SettingsViewModel>()
+            .AddTransient<SettingsWindow>()
+            .AddTransient<MainWindow>()
+            .BuildServiceProvider();
+
+        Services.GetRequiredService<ThemeService>().Apply();
+        Services.GetRequiredService<LocalizationService>().Apply();
+        Services.GetRequiredService<TrayService>(); // creates the tray icon (needs the language resources loaded)
+        MainWindow = Services.GetRequiredService<MainWindow>();
+        MainWindow.Show();
+
+        if (Services.GetRequiredService<SettingsService>().Current.AutoUpdateEngine)
+            _ = UpdateEngineQuietlyAsync();
+    }
+
+    // Offline or a locked file must never bother the user: failures only go to the log.
+    static async Task UpdateEngineQuietlyAsync()
+    {
+        try { await Services.GetRequiredService<EngineService>().UpdateYtDlpAsync(); }
+        catch (Exception ex) when (ex is IOException or System.ComponentModel.Win32Exception)
+        { NyxGrab.Helpers.AppLog.Write("auto-update failed: " + ex.Message); }
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        Services.GetRequiredService<DownloadQueueService>().StopAll();
+        Services.GetRequiredService<TrayService>().Dispose();
+        base.OnExit(e);
+    }
+}

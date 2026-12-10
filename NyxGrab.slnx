@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NyxGrab/NyxGrab.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NyxGrab.Tests/NyxGrab.Tests.csproj" />
+  </Folder>
+</Solution>
