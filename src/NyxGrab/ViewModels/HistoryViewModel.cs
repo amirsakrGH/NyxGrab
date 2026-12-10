@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using NyxGrab.Helpers;
 using NyxGrab.Models;
 using NyxGrab.Services;
 
@@ -30,7 +31,7 @@ public partial class HistoryViewModel : ObservableObject
     [RelayCommand]
     void OpenFolder(HistoryEntry e)
     {
-        if (File.Exists(e.Path)) Process.Start("explorer.exe", $"/select,\"{e.Path}\"");
+        if (File.Exists(e.Path)) Ui.ShowInFolder(e.Path);
     }
 
     [RelayCommand]

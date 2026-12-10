@@ -9,8 +9,6 @@ using NyxGrab.Services;
 
 namespace NyxGrab.ViewModels;
 
-public record QualityOption(string Label, int Height);
-
 public partial class MainViewModel(ThemeService theme, LocalizationService localization, MediaInfoService mediaInfo,
     DownloadQueueService queue, SettingsService settings, UpdateCheckService updates) : ObservableObject
 {
@@ -33,14 +31,10 @@ public partial class MainViewModel(ThemeService theme, LocalizationService local
     [ObservableProperty] string _audioFormat = settings.Current.DefaultAudioFormat;
     [ObservableProperty] int _audioBitrate = settings.Current.DefaultAudioBitrate;
 
-    public QualityOption[] VideoQualities { get; } =
-    [
-        new("Best", 0), new("4K", 2160), new("2K", 1440), new("1080p", 1080),
-        new("720p", 720), new("480p", 480), new("360p", 360),
-    ];
-    public string[] VideoFormats { get; } = ["mp4", "mkv", "webm"];
-    public string[] AudioFormats { get; } = ["mp3", "m4a", "opus", "wav", "flac"];
-    public int[] AudioBitrates { get; } = [320, 256, 192, 128];
+    public QualityOption[] VideoQualities => MediaOptions.VideoQualities;
+    public string[] VideoFormats => MediaOptions.VideoFormats;
+    public string[] AudioFormats => MediaOptions.AudioFormats;
+    public int[] AudioBitrates => MediaOptions.AudioBitrates;
     public ObservableCollection<DownloadItemViewModel> Downloads => queue.Items;
 
     // App update banner

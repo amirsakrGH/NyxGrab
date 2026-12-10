@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using H.NotifyIcon;
 using H.NotifyIcon.Core;
+using NyxGrab.Helpers;
 
 namespace NyxGrab.Services;
 
@@ -15,9 +16,9 @@ public class TrayService : IDisposable
     {
         using var stream = Application.GetResourceStream(new Uri("pack://application:,,,/NyxGrab;component/Resources/app.ico")).Stream;
 
-        var open = new MenuItem { Header = Str("Str.TrayOpen") };
+        var open = new MenuItem { Header = Ui.Str("Str.TrayOpen") };
         open.Click += (_, _) => ShowMainWindow();
-        var exit = new MenuItem { Header = Str("Str.TrayExit") };
+        var exit = new MenuItem { Header = Ui.Str("Str.TrayExit") };
         exit.Click += (_, _) => Application.Current.Shutdown();
 
         _icon = new TaskbarIcon
@@ -44,6 +45,4 @@ public class TrayService : IDisposable
     }
 
     public void Dispose() => _icon.Dispose();
-
-    static string Str(string key) => Application.Current.TryFindResource(key) as string ?? key;
 }

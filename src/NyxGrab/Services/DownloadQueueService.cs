@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows;
+using NyxGrab.Helpers;
 using NyxGrab.Models;
 using NyxGrab.ViewModels;
 
@@ -54,7 +55,7 @@ public class DownloadQueueService(SettingsService settings, DownloadEngineServic
                 _lastFile = path;
             }
             if (settings.Current.NotifyOnComplete)
-                tray.Notify(Str("Str.NotifyDone"), item.Title);
+                tray.Notify(Ui.Str("Str.NotifyDone"), item.Title);
         }
 
         if (IsBatchOver(item, Items))
@@ -74,6 +75,4 @@ public class DownloadQueueService(SettingsService settings, DownloadEngineServic
     {
         foreach (var i in Items.Where(i => i.IsActive).ToList()) i.PauseCommand.Execute(null);
     }
-
-    static string Str(string key) => Application.Current.TryFindResource(key) as string ?? key;
 }

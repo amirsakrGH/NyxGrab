@@ -27,11 +27,10 @@ public partial class SettingsViewModel : ObservableObject
     }
 
     public AppSettings Settings => _store.Current;
-    public QualityOption[] VideoQualities { get; } =
-        [new("Best", 0), new("4K", 2160), new("2K", 1440), new("1080p", 1080), new("720p", 720), new("480p", 480), new("360p", 360)];
-    public string[] VideoFormats { get; } = ["mp4", "mkv", "webm"];
-    public string[] AudioFormats { get; } = ["mp3", "m4a", "opus", "wav", "flac"];
-    public int[] AudioBitrates { get; } = [320, 256, 192, 128];
+    public QualityOption[] VideoQualities => MediaOptions.VideoQualities;
+    public string[] VideoFormats => MediaOptions.VideoFormats;
+    public string[] AudioFormats => MediaOptions.AudioFormats;
+    public int[] AudioBitrates => MediaOptions.AudioBitrates;
     public bool Aria2cFound => ToolPaths.Aria2c != null;
 
     // Speed limit is stored in KB/s; the UI edits a number plus a KB/MB unit.
@@ -62,16 +61,16 @@ public partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     async Task CheckAppUpdateAsync()
     {
-        AppUpdateStatus = Str("Str.Checking");
+        AppUpdateStatus = Ui.Str("Str.Checking");
         AppUpdateUrl = null;
         try
         {
             var u = await _updates.CheckAsync();
             AppUpdateUrl = u?.Url;
-            AppUpdateStatus = u == null ? Str("Str.UpToDate") : $"{Str("Str.UpdateAvailable")}: {u.Tag}";
+            AppUpdateStatus = u == null ? Ui.Str("Str.UpToDate") : $"{Ui.Str("Str.UpdateAvailable")}: {u.Tag}";
         }
         catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
-        { AppUpdateStatus = Str("Str.UpdateCheckFailed"); }
+        { AppUpdateStatus = Ui.Str("Str.UpdateCheckFailed"); }
     }
 
     [RelayCommand]
@@ -95,7 +94,7 @@ public partial class SettingsViewModel : ObservableObject
     async Task UpdateEngineAsync()
     {
         IsUpdating = true;
-        EngineStatus = Str("Str.Updating");
+        EngineStatus = Ui.Str("Str.Updating");
         try { EngineStatus = await _engine.UpdateYtDlpAsync(); }
         catch (Exception ex) when (ex is IOException or System.ComponentModel.Win32Exception) { EngineStatus = ex.Message; }
         finally { IsUpdating = false; }
@@ -107,9 +106,9 @@ public partial class SettingsViewModel : ObservableObject
     async Task ClearTempAsync()
     {
         // paused/queued items resume from their .part files
-        if (_queue.Items.Any(i => !i.IsFinished)) { EngineStatus = Str("Str.ClearTempBusy"); return; }
+        if (_queue.Items.Any(i => !i.IsFinished)) { EngineStatus = Ui.Str("Str.ClearTempBusy"); return; }
         var n = await _engine.ClearTempAsync();
-        EngineStatus = $"{Str("Str.Cleared")}: {n}";
+        EngineStatus = $"{Ui.Str("Str.Cleared")}: {n}";
     }
 
     [RelayCommand]
@@ -122,7 +121,7 @@ public partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     void ResetDefaults()
     {
-        if (MessageBox.Show(Str("Str.ResetConfirm"), "NyxGrab", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        if (MessageBox.Show(Ui.Str("Str.ResetConfirm"), "NyxGrab", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         _store.Reset();
         LoadSpeed();
         OnPropertyChanged(string.Empty); // rebind every setting to the fresh object
@@ -162,6 +161,4 @@ public partial class SettingsViewModel : ObservableObject
         _loc.Apply();
         _queue.Pump();
     }
-
-    static string Str(string key) => Application.Current.TryFindResource(key) as string ?? key;
 }

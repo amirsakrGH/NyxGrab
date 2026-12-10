@@ -125,6 +125,6 @@ public partial class DownloadItemViewModel(DownloadRequest request, DownloadQueu
     void OpenFolder()
     {
         if (OutputPath != null && File.Exists(OutputPath))
-            Process.Start("explorer.exe", $"/select,\"{OutputPath}\"");
+            Ui.ShowInFolder(OutputPath);
     }
 }

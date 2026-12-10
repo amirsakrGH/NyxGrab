@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Text;
 using System.Text.Json;
 using NyxGrab.Helpers;
 using NyxGrab.Models;
@@ -12,16 +11,7 @@ public class MediaInfoService
 {
     public async Task<MediaInfo> FetchAsync(string url, CancellationToken ct)
     {
-        var psi = new ProcessStartInfo(ToolPaths.YtDlp)
-        {
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            StandardOutputEncoding = Encoding.UTF8,
-            StandardErrorEncoding = Encoding.UTF8,
-            CreateNoWindow = true,
-        };
-        psi.Environment["PYTHONIOENCODING"] = "utf-8"; // otherwise yt-dlp prints Arabic paths in the console codepage
-        psi.Environment["PYTHONUTF8"] = "1";
+        var psi = ToolPaths.YtDlpStartInfo();
         foreach (var a in new[] { "-J", "--flat-playlist", "--no-warnings", "--", url }) psi.ArgumentList.Add(a);
 
         using var p = Process.Start(psi) ?? throw new MediaInfoException("تعذّر تشغيل محرك التحميل.");
@@ -39,7 +29,8 @@ public class MediaInfoService
         return Parse(url, json);
     }
 
-    static MediaInfo Parse(string url, string json)
+    /// <summary>Turns yt-dlp's -J --flat-playlist output into a <see cref="MediaInfo"/>.</summary>
+    public static MediaInfo Parse(string url, string json)
     {
         using var doc = JsonDocument.Parse(json);
         var root = doc.RootElement;

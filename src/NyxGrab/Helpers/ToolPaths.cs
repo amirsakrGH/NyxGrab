@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using System.Text;
 using NyxGrab.Services;
 
 namespace NyxGrab.Helpers;
@@ -25,6 +26,22 @@ public static class ToolPaths
     }
 
     public static string YtDlp => Resolve("yt-dlp.exe");
+
+    /// <summary>yt-dlp with redirected UTF-8 output and no console window.</summary>
+    public static ProcessStartInfo YtDlpStartInfo()
+    {
+        var psi = new ProcessStartInfo(YtDlp)
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardOutputEncoding = Encoding.UTF8,
+            StandardErrorEncoding = Encoding.UTF8,
+            CreateNoWindow = true,
+        };
+        psi.Environment["PYTHONIOENCODING"] = "utf-8"; // otherwise yt-dlp prints Arabic paths in the console codepage
+        psi.Environment["PYTHONUTF8"] = "1";
+        return psi;
+    }
     /// <summary>aria2c from PATH, or null when not installed.</summary>
     public static string? Aria2c =>
         (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator)

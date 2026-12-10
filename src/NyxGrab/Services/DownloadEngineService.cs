@@ -21,16 +21,7 @@ public class DownloadEngineService(SettingsService settings)
         var s = settings.Current;
         Directory.CreateDirectory(request.Mode == DownloadMode.Audio ? s.AudioDir : s.VideoDir);
 
-        var psi = new ProcessStartInfo(ToolPaths.YtDlp)
-        {
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            StandardOutputEncoding = Encoding.UTF8,
-            StandardErrorEncoding = Encoding.UTF8,
-            CreateNoWindow = true,
-        };
-        psi.Environment["PYTHONIOENCODING"] = "utf-8"; // otherwise yt-dlp prints Arabic paths in the console codepage
-        psi.Environment["PYTHONUTF8"] = "1";
+        var psi = ToolPaths.YtDlpStartInfo();
         var pathFile = Path.Combine(Path.GetTempPath(), $"nyxgrab-{Guid.NewGuid():N}.path");
         foreach (var a in ArgsBuilder.Build(request, s, pathFile)) psi.ArgumentList.Add(a);
 
