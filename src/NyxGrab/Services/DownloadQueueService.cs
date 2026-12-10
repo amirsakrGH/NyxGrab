@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.IO;
 using System.Windows;
 using NyxGrab.Helpers;
@@ -12,6 +13,7 @@ public class DownloadQueueService(SettingsService settings, DownloadEngineServic
     TrayService tray, PostActionService postAction)
 {
     string? _lastFile;
+    bool _tracking;  // saving starts after Restore and stops at Shutdown
 
     public ObservableCollection<DownloadItemViewModel> Items { get; } = [];
 
@@ -70,9 +72,59 @@ public class DownloadQueueService(SettingsService settings, DownloadEngineServic
         ended.State is DownloadState.Done or DownloadState.Failed
         && items.All(i => i.State is not (DownloadState.Queued or DownloadState.Running or DownloadState.Processing));
 
-    /// <summary>Stops every running download (keeps .part files) so no yt-dlp process outlives the app.</summary>
-    public void StopAll()
+    /// <summary>
+    /// At startup: brings back the downloads that were unfinished when the app closed, then keeps the saved copy
+    /// up to date on every add, remove and state change. Items that were running or queued continue on their own
+    /// (yt-dlp resumes from the .part files); paused ones stay paused.
+    /// </summary>
+    public void Restore()
     {
+        foreach (var (request, paused) in Load())
+            Items.Add(new DownloadItemViewModel(request, this, engine) { State = paused ? DownloadState.Paused : DownloadState.Queued });
+        foreach (var i in Items) i.PropertyChanged += OnItemChanged;
+        Items.CollectionChanged += (_, e) =>
+        {
+            foreach (DownloadItemViewModel i in e.NewItems ?? Array.Empty<object>()) i.PropertyChanged += OnItemChanged;
+            Save();
+        };
+        _tracking = true;
+        Pump();
+    }
+
+    /// <summary>
+    /// On exit: saves the queue as it is (running items will resume next time), then stops every yt-dlp process.
+    /// Saving stops first, so the "paused" state the stop causes is not what gets restored.
+    /// </summary>
+    public void Shutdown()
+    {
+        Save();
+        _tracking = false;
         foreach (var i in Items.Where(i => i.IsActive).ToList()) i.PauseCommand.Execute(null);
+    }
+
+    /// <summary>What to keep across a restart: unfinished items in display order. Running counts as not paused.</summary>
+    public static List<(DownloadRequest Request, bool Paused)> Snapshot(IEnumerable<DownloadItemViewModel> items) =>
+        items.Where(i => i.State is DownloadState.Queued or DownloadState.Running or DownloadState.Processing or DownloadState.Paused)
+             .Select(i => (i.Request, i.State == DownloadState.Paused)).ToList();
+
+    void OnItemChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(DownloadItemViewModel.State)) Save();
+    }
+
+    // A broken or locked database must never stop downloads: the queue just isn't remembered this time.
+    void Save()
+    {
+        if (!_tracking) return;
+        try { history.SaveQueue(Snapshot(Items)); }
+        catch (Exception ex) when (ex is Microsoft.Data.Sqlite.SqliteException or IOException or UnauthorizedAccessException)
+        { AppLog.Write("saving the queue failed: " + ex.Message); }
+    }
+
+    List<(DownloadRequest, bool)> Load()
+    {
+        try { return history.LoadQueue(); }
+        catch (Exception ex) when (ex is Microsoft.Data.Sqlite.SqliteException or IOException or UnauthorizedAccessException)
+        { AppLog.Write("loading the queue failed: " + ex.Message); return []; }
     }
 }

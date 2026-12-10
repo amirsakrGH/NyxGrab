@@ -28,6 +28,7 @@ NyxGrab برنامج صغير لويندوز، تحمّل به فيديو أو �
 - يقبل فيديو واحد أو قائمة تشغيل، وتقدر تختار الفيديوهات اللي تريدها منها.
 - يدمج صورة الغلاف واسم الفنان داخل ملف الأغنية، وغلاف الفيديو داخل MP4 و MKV.
 - لكل تحميل أزرار إيقاف مؤقت واستكمال وإلغاء. وإذا انقطع النت يكمل لوحده.
+- إذا أغلقت البرنامج والتحميلات لم تنتهِ، ترجع عند فتحه وتكمل من حيث توقفت.
 - يحفظ سجل بما حمّلته، ويفتح الملف أو المجلد بضغطة.
 - يدعم Cookies من المتصفح، والبروكسي، والترجمة، وSponsorBlock.
 - الواجهة عربية أو إنجليزية، وفيها وضع داكن وفاتح.
@@ -59,6 +60,7 @@ NyxGrab is a small Windows app for downloading video and audio from YouTube. Pas
 - Single videos or playlists, with the option to pick which videos to download.
 - Embeds cover art and tags into audio files, and cover art into MP4 and MKV.
 - Pause, resume and cancel for each download. It resumes by itself after a network drop.
+- Unfinished downloads come back when you reopen the app and continue where they stopped.
 - Download history, browser cookies, proxy, subtitles, SponsorBlock.
 - Arabic or English UI, dark and light themes.
 - Updates `yt-dlp` from the settings page, or automatically at startup.

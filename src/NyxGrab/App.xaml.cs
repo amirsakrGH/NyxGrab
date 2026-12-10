@@ -49,6 +49,7 @@ public partial class App : Application
         Services.GetRequiredService<TrayService>(); // creates the tray icon (needs the language resources loaded)
         MainWindow = Services.GetRequiredService<MainWindow>();
         MainWindow.Show();
+        Services.GetRequiredService<DownloadQueueService>().Restore();
 
         if (Services.GetRequiredService<SettingsService>().Current.CheckAppUpdates)
             _ = Services.GetRequiredService<MainViewModel>().CheckForUpdateAsync();
@@ -67,7 +68,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
-        Services.GetRequiredService<DownloadQueueService>().StopAll();
+        Services.GetRequiredService<DownloadQueueService>().Shutdown();
         Services.GetRequiredService<TrayService>().Dispose();
         base.OnExit(e);
     }

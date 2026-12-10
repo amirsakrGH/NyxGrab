@@ -1,3 +1,4 @@
+﻿; Saved as UTF-8 with BOM so Inno Setup reads the Arabic messages correctly.
 ; Per-user installer: no admin rights, installs to %LocalAppData%\Programs\NyxGrab.
 ; Build with scripts\publish.ps1 (needs dist\NyxGrab from `dotnet publish`).
 #define AppName "NyxGrab"
@@ -40,3 +41,21 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\NyxGrab.exe"; Tasks: desktopi
 
 [Run]
 Filename: "{app}\NyxGrab.exe"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
+
+[CustomMessages]
+arabic.DeleteUserData=هل تريد حذف إعدادات NyxGrab وسجل التحميلات والطابور المحفوظ أيضاً؟%n%nالملفات التي حمّلتها لن تُحذف.
+english.DeleteUserData=Also delete NyxGrab's settings, download history and saved queue?%n%nThe files you downloaded will not be deleted.
+
+[Code]
+// The app keeps its data in %LocalAppData%\NyxGrab (settings.json, history.db, logs, updated yt-dlp).
+// Ask before deleting it; the default answer is No, and silent uninstalls never delete it.
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  DataDir: String;
+begin
+  if CurUninstallStep <> usPostUninstall then Exit;
+  DataDir := ExpandConstant('{localappdata}\{#AppName}');
+  if UninstallSilent or not DirExists(DataDir) then Exit;
+  if MsgBox(CustomMessage('DeleteUserData'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
+    DelTree(DataDir, True, True, True);
+end;
