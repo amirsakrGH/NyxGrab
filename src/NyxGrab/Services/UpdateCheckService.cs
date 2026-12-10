@@ -25,10 +25,24 @@ public class UpdateCheckService
         res.EnsureSuccessStatusCode();
 
         using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync(ct));
-        var tag = doc.RootElement.GetProperty("tag_name").GetString() ?? "";
-        var url = doc.RootElement.TryGetProperty("html_url", out var u) ? u.GetString() : null;
-        return IsNewer(tag, CurrentVersion) ? new UpdateInfo(tag, url ?? $"https://github.com/{Repo}/releases/latest") : null;
+        var tag = Str(doc.RootElement, "tag_name") ?? "";
+        return IsNewer(tag, CurrentVersion) ? new UpdateInfo(tag, SafeReleaseUrl(Str(doc.RootElement, "html_url"))) : null;
     }
+
+    /// <summary>
+    /// The URL is opened with the shell, so only an https page of this repo's releases is used;
+    /// anything else (a bad response, a proxy rewriting the body) falls back to the releases page.
+    /// </summary>
+    public static string SafeReleaseUrl(string? url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var u)
+        && u.Scheme == Uri.UriSchemeHttps && u.IsDefaultPort && u.UserInfo.Length == 0
+        && u.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase)
+        && u.AbsolutePath.StartsWith($"/{Repo}/releases/", StringComparison.OrdinalIgnoreCase)
+            ? u.AbsoluteUri
+            : $"https://github.com/{Repo}/releases/latest";
+
+    static string? Str(JsonElement e, string name) =>
+        e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
 
     public static bool IsNewer(string tag, Version current) =>
         Version.TryParse(tag.TrimStart('v', 'V'), out var latest) && Normalize(latest) > Normalize(current);
