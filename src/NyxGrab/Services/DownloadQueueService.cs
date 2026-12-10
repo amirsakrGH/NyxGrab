@@ -38,23 +38,36 @@ public class DownloadQueueService(SettingsService settings, DownloadEngineServic
         }
     }
 
-    /// <summary>Called by an item when it finishes successfully: history, notification, and the end-of-batch action.</summary>
-    public void OnCompleted(DownloadItemViewModel item)
+    /// <summary>
+    /// Called by an item whenever its run ends: history and notification on success, then the end-of-batch action.
+    /// The batch action also fires when the last item failed (e.g. a private video at the end of an overnight batch),
+    /// but not when the user paused or canceled it: they are at the computer.
+    /// </summary>
+    public void OnEnded(DownloadItemViewModel item)
     {
-        var path = item.OutputPath;
-        if (path != null && File.Exists(path))
+        if (item.State == DownloadState.Done)
         {
-            history.Add(item.Title, item.Request.Url, item.Request.Mode.ToString(), path, new FileInfo(path).Length);
-            _lastFile = path;
+            var path = item.OutputPath;
+            if (path != null && File.Exists(path))
+            {
+                history.Add(item.Title, item.Request.Url, item.Request.Mode.ToString(), path, new FileInfo(path).Length);
+                _lastFile = path;
+            }
+            if (settings.Current.NotifyOnComplete)
+                tray.Notify(Str("Str.NotifyDone"), item.Title);
         }
-        if (settings.Current.NotifyOnComplete)
-            tray.Notify(Str("Str.NotifyDone"), item.Title);
 
-        if (Items.All(i => i.State is not (DownloadState.Queued or DownloadState.Running or DownloadState.Processing)))
+        if (IsBatchOver(item, Items))
         {
             postAction.Run(_lastFile);
+            _lastFile = null; // the next batch must not open this batch's folder
         }
     }
+
+    /// <summary>True when <paramref name="ended"/> ended on its own (done or failed) and nothing is left to run.</summary>
+    public static bool IsBatchOver(DownloadItemViewModel ended, IEnumerable<DownloadItemViewModel> items) =>
+        ended.State is DownloadState.Done or DownloadState.Failed
+        && items.All(i => i.State is not (DownloadState.Queued or DownloadState.Running or DownloadState.Processing));
 
     /// <summary>Stops every running download (keeps .part files) so no yt-dlp process outlives the app.</summary>
     public void StopAll()

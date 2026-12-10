@@ -75,7 +75,7 @@ public partial class DownloadItemViewModel(DownloadRequest request, DownloadQueu
 
         SpeedText = EtaText = "";
         // RunAsync is fire-and-forget, so anything thrown here would vanish: log it and still free the slot
-        try { if (State == DownloadState.Done) queue.OnCompleted(this); }
+        try { queue.OnEnded(this); }
         catch (Exception ex) { AppLog.Write("after-download step failed: " + ex); }
         finally { queue.Pump(); }
     }
