@@ -14,6 +14,6 @@ public static class AppLog
             Directory.CreateDirectory(Dir);
             File.AppendAllText(Path.Combine(Dir, "nyxgrab.log"), $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}\n");
         }
-        catch (IOException) { /* logging must never break a download */ }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* logging must never break a download */ }
     }
 }

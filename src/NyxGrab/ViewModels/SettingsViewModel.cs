@@ -106,6 +106,8 @@ public partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     async Task ClearTempAsync()
     {
+        // paused/queued items resume from their .part files
+        if (_queue.Items.Any(i => !i.IsFinished)) { EngineStatus = Str("Str.ClearTempBusy"); return; }
         var n = await _engine.ClearTempAsync();
         EngineStatus = $"{Str("Str.Cleared")}: {n}";
     }

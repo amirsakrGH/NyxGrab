@@ -86,6 +86,7 @@
     <sys:String x:Key="Str.AutoUpdate">Update the engine on startup</sys:String>
     <sys:String x:Key="Str.ClearTemp">Clear temp files</sys:String>
     <sys:String x:Key="Str.Cleared">Files removed</sys:String>
+    <sys:String x:Key="Str.ClearTempBusy">Finish or cancel unfinished downloads first; they need their temp files.</sys:String>
     <sys:String x:Key="Str.OpenLogs">Open logs folder</sys:String>
     <sys:String x:Key="Str.ResetDefaults">Reset to defaults</sys:String>
     <sys:String x:Key="Str.ResetConfirm">Reset all settings to their defaults?</sys:String>

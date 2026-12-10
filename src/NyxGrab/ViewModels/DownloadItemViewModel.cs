@@ -63,15 +63,21 @@ public partial class DownloadItemViewModel(DownloadRequest request, DownloadQueu
             OutputPath = await engine.RunAsync(Request, OnProgress, () => { Percent = 100; SpeedText = EtaText = ""; State = DownloadState.Processing; }, ct);
             Percent = 100;
             State = DownloadState.Done;
-            queue.OnCompleted(this);
         }
         catch (OperationCanceledException) { State = _pausing ? DownloadState.Paused : DownloadState.Canceled; }
         catch (DownloadException ex) { Error = ex.Message; State = DownloadState.Failed; }
-        finally
+        catch (Exception ex) // e.g. yt-dlp.exe quarantined, save folder on a removed drive: never leave the item stuck in Running
         {
-            SpeedText = EtaText = "";
-            queue.Pump();
+            AppLog.Write($"download failed for {Request.Url}: {ex}");
+            Error = ex.Message;
+            State = DownloadState.Failed;
         }
+
+        SpeedText = EtaText = "";
+        // RunAsync is fire-and-forget, so anything thrown here would vanish: log it and still free the slot
+        try { if (State == DownloadState.Done) queue.OnCompleted(this); }
+        catch (Exception ex) { AppLog.Write("after-download step failed: " + ex); }
+        finally { queue.Pump(); }
     }
 
     void OnProgress(ProgressInfo p)

@@ -86,6 +86,7 @@
     <sys:String x:Key="Str.AutoUpdate">تحديث المحرك تلقائياً عند التشغيل</sys:String>
     <sys:String x:Key="Str.ClearTemp">مسح الملفات المؤقتة</sys:String>
     <sys:String x:Key="Str.Cleared">تم حذف ملفات</sys:String>
+    <sys:String x:Key="Str.ClearTempBusy">أكمِل أو ألغِ التحميلات غير المنتهية أولاً، فهي تحتاج ملفاتها المؤقتة.</sys:String>
     <sys:String x:Key="Str.OpenLogs">فتح مجلد السجلات</sys:String>
     <sys:String x:Key="Str.ResetDefaults">استعادة الإعدادات الافتراضية</sys:String>
     <sys:String x:Key="Str.ResetConfirm">استعادة كل الإعدادات إلى قيمها الافتراضية؟</sys:String>

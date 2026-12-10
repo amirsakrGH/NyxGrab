@@ -44,17 +44,25 @@ public class EngineService(SettingsService settings)
         return text.Trim().Split('\n').LastOrDefault() ?? "";
     }
 
-    /// <summary>Removes leftover .part/.ytdl files from both save folders and yt-dlp's cache.</summary>
+    /// <summary>
+    /// Removes leftover .part/.ytdl files from the top of both save folders, and yt-dlp's cache.
+    /// Top level only: the save folder may be a shared one (e.g. Downloads) holding other apps' files in subfolders.
+    /// Callers must not run this while any download can still resume, or its .part files are lost.
+    /// </summary>
     public async Task<int> ClearTempAsync()
     {
         var n = 0;
         foreach (var dir in new[] { settings.Current.VideoDir, settings.Current.AudioDir }.Distinct().Where(Directory.Exists))
-            foreach (var f in Directory.EnumerateFiles(dir, "*.*", SearchOption.AllDirectories)
-                         .Where(f => f.EndsWith(".part") || f.EndsWith(".ytdl") || f.Contains(".part-Frag")))
+            foreach (var f in Directory.EnumerateFiles(dir, "*.*", SearchOption.TopDirectoryOnly)
+                         .Where(f => f.EndsWith(".part", StringComparison.OrdinalIgnoreCase)
+                                  || f.EndsWith(".ytdl", StringComparison.OrdinalIgnoreCase)
+                                  || f.Contains(".part-Frag", StringComparison.OrdinalIgnoreCase)))
             {
-                try { File.Delete(f); n++; } catch (IOException) { }
+                try { File.Delete(f); n++; }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             }
-        await RunAsync(ToolPaths.YtDlp, ["--rm-cache-dir"]);
+        try { await RunAsync(ToolPaths.YtDlp, ["--rm-cache-dir"]); }
+        catch (System.ComponentModel.Win32Exception ex) { AppLog.Write("rm-cache-dir failed: " + ex.Message); }
         return n;
     }
 

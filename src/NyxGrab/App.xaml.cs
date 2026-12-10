@@ -15,6 +15,15 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        DispatcherUnhandledException += (_, ev) =>
+        {
+            NyxGrab.Helpers.AppLog.Write("unhandled: " + ev.Exception);
+            MessageBox.Show(ev.Exception.Message, "NyxGrab", MessageBoxButton.OK, MessageBoxImage.Error);
+            // keep running only if the main window is up; a startup failure would leave an invisible process
+            ev.Handled = MainWindow?.IsLoaded == true;
+        };
+        TaskScheduler.UnobservedTaskException += (_, ev) => NyxGrab.Helpers.AppLog.Write("unobserved: " + ev.Exception);
+
         Services = new ServiceCollection()
             .AddSingleton<SettingsService>()
             .AddSingleton<ThemeService>()
