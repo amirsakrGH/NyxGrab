@@ -51,4 +51,5 @@ public class AppSettings
 
     // Engine
     public bool AutoUpdateEngine { get; set; } = true;
+    public bool CheckAppUpdates { get; set; } = true;
 }

@@ -12,7 +12,7 @@ namespace NyxGrab.ViewModels;
 public record QualityOption(string Label, int Height);
 
 public partial class MainViewModel(ThemeService theme, LocalizationService localization, MediaInfoService mediaInfo,
-    DownloadQueueService queue, SettingsService settings) : ObservableObject
+    DownloadQueueService queue, SettingsService settings, UpdateCheckService updates) : ObservableObject
 {
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(FetchCommand))]
@@ -42,6 +42,26 @@ public partial class MainViewModel(ThemeService theme, LocalizationService local
     public string[] AudioFormats { get; } = ["mp3", "m4a", "opus", "wav", "flac"];
     public int[] AudioBitrates { get; } = [320, 256, 192, 128];
     public ObservableCollection<DownloadItemViewModel> Downloads => queue.Items;
+
+    // App update banner
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasUpdate))] UpdateInfo? _update;
+    public bool HasUpdate => Update != null;
+
+    /// <summary>Silent at startup: being offline or rate-limited must never bother the user.</summary>
+    public async Task CheckForUpdateAsync()
+    {
+        try { Update = await updates.CheckAsync(); }
+        catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
+        { Helpers.AppLog.Write("update check failed: " + ex.Message); }
+    }
+
+    [RelayCommand]
+    void OpenUpdate()
+    {
+        if (Update != null) System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Update.Url) { UseShellExecute = true });
+    }
+
+    [RelayCommand] void DismissUpdate() => Update = null;
 
     public bool HasInfo => Info != null;
     public string DurationText => Format.Duration(Info?.Duration);

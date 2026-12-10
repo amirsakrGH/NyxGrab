@@ -62,6 +62,20 @@
 
         <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Margin="0,0,-8,0" Padding="0,0,8,0">
           <StackPanel>
+        <!-- App update banner -->
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0" Padding="12" BorderBrush="{DynamicResource AccentBrush}"
+                Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVis}}">
+            <DockPanel LastChildFill="True">
+                <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE711;" Width="30" Height="30"
+                        ToolTip="{DynamicResource Str.Later}" Command="{Binding DismissUpdateCommand}"/>
+                <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Height="32" Margin="8,0"
+                        Content="{DynamicResource Str.ViewDownload}" Command="{Binding OpenUpdateCommand}"/>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{DynamicResource Str.UpdateAvailable}" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding Update.Tag}" Margin="8,0,0,0" Foreground="{DynamicResource AccentBrush}" FlowDirection="LeftToRight"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
         <!-- Error / status -->
         <TextBlock Text="{Binding Error}" Foreground="#E5484D" TextWrapping="Wrap" Margin="4,12,4,0"
                   >

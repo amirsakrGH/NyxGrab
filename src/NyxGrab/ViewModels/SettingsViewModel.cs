@@ -17,11 +17,12 @@ public partial class SettingsViewModel : ObservableObject
     readonly LocalizationService _loc;
     readonly DownloadQueueService _queue;
     readonly EngineService _engine;
+    readonly UpdateCheckService _updates;
 
     public SettingsViewModel(SettingsService store, ThemeService theme, LocalizationService loc,
-        DownloadQueueService queue, EngineService engine)
+        DownloadQueueService queue, EngineService engine, UpdateCheckService updates)
     {
-        (_store, _theme, _loc, _queue, _engine) = (store, theme, loc, queue, engine);
+        (_store, _theme, _loc, _queue, _engine, _updates) = (store, theme, loc, queue, engine, updates);
         LoadSpeed();
     }
 
@@ -53,6 +54,32 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty] string _ffmpegVersion = "…";
     [ObservableProperty] string _engineStatus = "";
     [ObservableProperty, NotifyCanExecuteChangedFor(nameof(UpdateEngineCommand))] bool _isUpdating;
+    public string AppVersion => UpdateCheckService.CurrentVersionText;
+    [ObservableProperty] string _appUpdateStatus = "";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasAppUpdate))] string? _appUpdateUrl;
+    public bool HasAppUpdate => AppUpdateUrl != null;
+
+    [RelayCommand]
+    async Task CheckAppUpdateAsync()
+    {
+        AppUpdateStatus = Str("Str.Checking");
+        AppUpdateUrl = null;
+        try
+        {
+            var u = await _updates.CheckAsync();
+            AppUpdateUrl = u?.Url;
+            AppUpdateStatus = u == null ? Str("Str.UpToDate") : $"{Str("Str.UpdateAvailable")}: {u.Tag}";
+        }
+        catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
+        { AppUpdateStatus = Str("Str.UpdateCheckFailed"); }
+    }
+
+    [RelayCommand]
+    void OpenAppUpdate()
+    {
+        if (AppUpdateUrl != null) Process.Start(new ProcessStartInfo(AppUpdateUrl) { UseShellExecute = true });
+    }
+
     public string YtDlpPath => ToolPaths.YtDlp;
     public string FfmpegPath => ToolPaths.Ffmpeg;
 

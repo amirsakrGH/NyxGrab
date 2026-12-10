@@ -23,6 +23,7 @@ public partial class App : Application
             .AddSingleton<DownloadEngineService>()
             .AddSingleton<DownloadQueueService>()
             .AddSingleton<EngineService>()
+            .AddSingleton<UpdateCheckService>()
             .AddSingleton<HistoryService>()
             .AddSingleton<PostActionService>()
             .AddSingleton<TrayService>()
@@ -39,6 +40,9 @@ public partial class App : Application
         Services.GetRequiredService<TrayService>(); // creates the tray icon (needs the language resources loaded)
         MainWindow = Services.GetRequiredService<MainWindow>();
         MainWindow.Show();
+
+        if (Services.GetRequiredService<SettingsService>().Current.CheckAppUpdates)
+            _ = Services.GetRequiredService<MainViewModel>().CheckForUpdateAsync();
 
         if (Services.GetRequiredService<SettingsService>().Current.AutoUpdateEngine)
             _ = UpdateEngineQuietlyAsync();

@@ -96,4 +96,12 @@
     <sys:String x:Key="Str.ClearHistory">مسح السجل</sys:String>
     <sys:String x:Key="Str.HistoryEmpty">السجل فارغ</sys:String>
     <sys:String x:Key="Str.MixNote">تنبيه: هذه قائمة Mix يولّدها يوتيوب لكل مشاهد، فقد تختلف الفيديوهات هنا عمّا تراه في المتصفح. للحصول على نفس القائمة اختر مصدر Cookies من الإعدادات > الشبكة، أو استخدم رابط قائمة تشغيل عادية.</sys:String>
+    <sys:String x:Key="Str.Later">لاحقاً</sys:String>
+    <sys:String x:Key="Str.ViewDownload">عرض وتنزيل</sys:String>
+    <sys:String x:Key="Str.UpdateAvailable">يوجد إصدار جديد</sys:String>
+    <sys:String x:Key="Str.CheckAppUpdatesAuto">التحقق من تحديثات التطبيق عند التشغيل</sys:String>
+    <sys:String x:Key="Str.CheckUpdates">التحقق من التحديثات</sys:String>
+    <sys:String x:Key="Str.Checking">جارٍ الفحص…</sys:String>
+    <sys:String x:Key="Str.UpToDate">أنت تستخدم آخر إصدار</sys:String>
+    <sys:String x:Key="Str.UpdateCheckFailed">تعذّر الفحص. تحقق من الإنترنت.</sys:String>
 </ResourceDictionary>

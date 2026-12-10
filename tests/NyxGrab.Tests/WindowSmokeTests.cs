@@ -38,7 +38,7 @@ public class WindowSmokeTests
                 var sp = new ServiceCollection()
                     .AddSingleton<SettingsService>().AddSingleton<ThemeService>().AddSingleton<LocalizationService>()
                     .AddSingleton<MediaInfoService>().AddSingleton<DownloadEngineService>().AddSingleton<DownloadQueueService>()
-                    .AddSingleton<EngineService>().AddSingleton<HistoryService>().AddSingleton<PostActionService>().AddSingleton<TrayService>().AddTransient<HistoryViewModel>().AddSingleton<MainViewModel>().AddTransient<SettingsViewModel>()
+                    .AddSingleton<EngineService>().AddSingleton<UpdateCheckService>().AddSingleton<HistoryService>().AddSingleton<PostActionService>().AddSingleton<TrayService>().AddTransient<HistoryViewModel>().AddSingleton<MainViewModel>().AddTransient<SettingsViewModel>()
                     .BuildServiceProvider();
                 body(sp);
             }
@@ -87,6 +87,7 @@ public class WindowSmokeTests
         var infos = ids.Select(id => svc.FetchAsync("https://www.youtube.com/watch?v=" + id, CancellationToken.None).GetAwaiter().GetResult()).ToList();
         var entries = infos.Select(i => i.Entries[0]).ToList();
 
+        vm.Update = null; // keep the README screenshots free of the banner
         m.Width = 860; m.Height = 700;
         vm.Url = "https://www.youtube.com/watch?v=aqz-KE-bpKQ";
         foreach (var e in entries) vm.Entries.Add(new EntryViewModel(e));
@@ -124,6 +125,7 @@ public class WindowSmokeTests
     {
         var vm = sp.GetRequiredService<MainViewModel>();
         vm.Info = new NyxGrab.Models.MediaInfo { SourceUrl = "u", Title = "عنوان تجريبي", Channel = "قناة", Duration = 215 };
+        vm.Update = new UpdateInfo("v9.9.9", "https://example.com"); // exercise the banner bindings
         var m = new MainWindow(vm, sp.GetRequiredService<SettingsService>());
         m.Show(); m.UpdateLayout();
         if (Environment.GetEnvironmentVariable("NYX_SHOT") != null) Scenes(sp, vm, m);

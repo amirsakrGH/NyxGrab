@@ -100,6 +100,11 @@
 <Border Style="{StaticResource Card}" Margin="0,0,0,10" Padding="12"><StackPanel><TextBlock FontWeight="SemiBold" Text="ffmpeg"/><TextBlock Style="{StaticResource Hint}" Text="{Binding FfmpegVersion}" FlowDirection="LeftToRight" HorizontalAlignment="Left"/><TextBlock Style="{StaticResource Hint}" Text="{Binding FfmpegPath, Mode=OneWay}" FlowDirection="LeftToRight" HorizontalAlignment="Left" TextWrapping="Wrap"/></StackPanel></Border>
 <StackPanel Orientation="Horizontal" Margin="0,4,0,10"><Button Padding="14,6" Content="{DynamicResource Str.UpdateNow}" Command="{Binding UpdateEngineCommand}"/><TextBlock VerticalAlignment="Center" Margin="12,0,0,0" Style="{StaticResource Hint}" Text="{Binding EngineStatus}"/></StackPanel>
 <CheckBox Margin="0,0,0,12" IsChecked="{Binding Settings.AutoUpdateEngine}" Content="{DynamicResource Str.AutoUpdate}"/>
+<Border Style="{StaticResource Card}" Margin="0,8,0,12" Padding="12"><StackPanel>
+<StackPanel Orientation="Horizontal"><TextBlock FontWeight="SemiBold" Text="NyxGrab"/><TextBlock Margin="8,0,0,0" Style="{StaticResource Hint}" VerticalAlignment="Center" FlowDirection="LeftToRight" Text="{Binding AppVersion, Mode=OneWay}"/></StackPanel>
+<CheckBox Margin="0,8,0,8" IsChecked="{Binding Settings.CheckAppUpdates}" Content="{DynamicResource Str.CheckAppUpdatesAuto}"/>
+<StackPanel Orientation="Horizontal"><Button Padding="14,6" Content="{DynamicResource Str.CheckUpdates}" Command="{Binding CheckAppUpdateCommand}"/><TextBlock VerticalAlignment="Center" Margin="12,0,0,0" Style="{StaticResource Hint}" Text="{Binding AppUpdateStatus}"/><Button Margin="12,0,0,0" Padding="14,6" Content="{DynamicResource Str.ViewDownload}" Command="{Binding OpenAppUpdateCommand}" Visibility="{Binding HasAppUpdate, Converter={StaticResource BoolToVis}}"/></StackPanel>
+</StackPanel></Border>
 <WrapPanel><Button Margin="0,0,8,8" Padding="14,6" Content="{DynamicResource Str.ClearTemp}" Command="{Binding ClearTempCommand}"/><Button Margin="0,0,8,8" Padding="14,6" Content="{DynamicResource Str.OpenLogs}" Command="{Binding OpenLogsCommand}"/><Button Margin="0,0,8,8" Padding="14,6" Content="{DynamicResource Str.ResetDefaults}" Command="{Binding ResetDefaultsCommand}"/></WrapPanel>
 </StackPanel></ScrollViewer></TabItem>
     </TabControl>

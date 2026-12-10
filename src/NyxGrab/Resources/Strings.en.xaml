@@ -96,4 +96,12 @@
     <sys:String x:Key="Str.ClearHistory">Clear history</sys:String>
     <sys:String x:Key="Str.HistoryEmpty">No history yet</sys:String>
     <sys:String x:Key="Str.MixNote">Note: this is a YouTube Mix, generated per viewer, so the videos may differ from what your browser shows. Pick a Cookies source in Settings > Network to match it, or use a regular playlist link.</sys:String>
+    <sys:String x:Key="Str.Later">Later</sys:String>
+    <sys:String x:Key="Str.ViewDownload">View and download</sys:String>
+    <sys:String x:Key="Str.UpdateAvailable">A new version is available</sys:String>
+    <sys:String x:Key="Str.CheckAppUpdatesAuto">Check for app updates at startup</sys:String>
+    <sys:String x:Key="Str.CheckUpdates">Check for updates</sys:String>
+    <sys:String x:Key="Str.Checking">Checking…</sys:String>
+    <sys:String x:Key="Str.UpToDate">You are up to date</sys:String>
+    <sys:String x:Key="Str.UpdateCheckFailed">Could not check. Check your connection.</sys:String>
 </ResourceDictionary>
