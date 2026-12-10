@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace NyxGrab.Helpers;
 
 public static class Format
@@ -14,7 +16,7 @@ public static class Format
         string[] u = ["B", "KB", "MB", "GB"];
         var i = 0;
         while (bytes >= 1024 && i < u.Length - 1) { bytes /= 1024; i++; }
-        return $"{bytes:0.#} {u[i]}";
+        return string.Create(CultureInfo.InvariantCulture, $"{bytes:0.#} {u[i]}"); // "1.5 MB", not "1٫5" / "1,5"
     }
 
     public static string Eta(double? seconds) => seconds is null ? "" : Duration(seconds);

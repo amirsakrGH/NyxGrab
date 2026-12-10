@@ -91,7 +91,8 @@
   <ComboBoxItem Tag="{x:Static m:CookieSource.Edge}" Content="Edge"/>
   <ComboBoxItem Tag="{x:Static m:CookieSource.Firefox}" Content="Firefox"/>
   <ComboBoxItem Tag="{x:Static m:CookieSource.File}" Content="{DynamicResource Str.CookFile}"/>
-</ComboBox></StackPanel>
+</ComboBox>
+<TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0" TextWrapping="Wrap" Text="{DynamicResource Str.CookiesHint}"/></StackPanel>
 <StackPanel Margin="0,0,0,14"><TextBlock Style="{StaticResource Lbl}" Text="{DynamicResource Str.CookiesFile}"/>
 <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBox Text="{Binding Settings.CookiesFile}" FlowDirection="LeftToRight" VerticalContentAlignment="Center" Height="32"/><Button Grid.Column="1" Margin="8,0,0,0" Padding="14,0" Content="{DynamicResource Str.Browse}" Command="{Binding BrowseCookiesCommand}"/></Grid></StackPanel>
 </StackPanel></ScrollViewer></TabItem>

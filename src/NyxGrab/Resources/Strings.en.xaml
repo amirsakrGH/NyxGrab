@@ -80,6 +80,7 @@
     <sys:String x:Key="Str.CookiesLabel">Cookies source</sys:String>
     <sys:String x:Key="Str.CookNone">None</sys:String>
     <sys:String x:Key="Str.CookFile">cookies.txt file</sys:String>
+    <sys:String x:Key="Str.CookiesHint">Chrome and Edge often fail on Windows: the browser locks and encrypts its cookies. Firefox or a cookies.txt file is more reliable.</sys:String>
     <sys:String x:Key="Str.CookiesFile">cookies.txt path</sys:String>
     <sys:String x:Key="Str.UpdateNow">Update download engine now</sys:String>
     <sys:String x:Key="Str.Updating">Updating…</sys:String>

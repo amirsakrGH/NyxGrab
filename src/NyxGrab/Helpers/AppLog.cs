@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using NyxGrab.Services;
 
@@ -24,7 +25,7 @@ public static class AppLog
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                 if (new FileInfo(path) is { Exists: true } f && f.Length > maxBytes)
                     File.Move(path, path + ".old", overwrite: true);
-                File.AppendAllText(path, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}\n");
+                File.AppendAllText(path, string.Create(CultureInfo.InvariantCulture, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}\n"));
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* logging must never break a download */ }
         }

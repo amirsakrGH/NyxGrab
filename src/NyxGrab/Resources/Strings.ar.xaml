@@ -80,6 +80,7 @@
     <sys:String x:Key="Str.CookiesLabel">مصدر Cookies</sys:String>
     <sys:String x:Key="Str.CookNone">بدون</sys:String>
     <sys:String x:Key="Str.CookFile">ملف cookies.txt</sys:String>
+    <sys:String x:Key="Str.CookiesHint">Chrome و Edge غالباً لا يعملان على ويندوز: المتصفح يقفل ملف الـ Cookies ويشفّره. Firefox أو ملف cookies.txt أضمن.</sys:String>
     <sys:String x:Key="Str.CookiesFile">مسار ملف cookies.txt</sys:String>
     <sys:String x:Key="Str.UpdateNow">تحديث محرك التحميل الآن</sys:String>
     <sys:String x:Key="Str.Updating">جارٍ التحديث…</sys:String>

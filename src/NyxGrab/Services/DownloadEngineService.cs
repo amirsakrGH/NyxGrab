@@ -39,7 +39,7 @@ public class DownloadEngineService(SettingsService settings)
         while ((line = await p.StandardOutput.ReadLineAsync()) != null)
         {
             if (ProgressParser.Parse(line) is { } info) onProgress(info);
-            else if (ProcessingMarkers.Any(line.StartsWith)) onProcessing();
+            else if (ProcessingMarkers.Any(m => line.StartsWith(m, StringComparison.Ordinal))) onProcessing();
         }
 
         await p.WaitForExitAsync(CancellationToken.None);

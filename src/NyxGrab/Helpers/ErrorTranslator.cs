@@ -5,6 +5,9 @@ public static class ErrorTranslator
 {
     static readonly (string Needle, string Message)[] Map =
     [
+        // Chromium browsers: the cookie DB is locked while the browser runs, and app-bound encryption blocks reading it
+        ("Could not copy Chrome cookie database", "تعذّر قراءة Cookies من المتصفح لأنه مفتوح. أغلقه تماماً، أو اختر Firefox أو ملف cookies.txt من الإعدادات > الشبكة."),
+        ("Failed to decrypt with DPAPI", "لا يمكن قراءة Cookies من Chrome أو Edge (المتصفح يشفّرها). اختر Firefox أو ملف cookies.txt من الإعدادات > الشبكة."),
         ("Sign in to confirm", "يوتيوب يطلب تأكيد أنك لست روبوتاً. اختر مصدر Cookies من الإعدادات > الشبكة."),
         ("confirm your age", "الفيديو مقيّد بالعمر. فعّل Cookies من المتصفح بعد تسجيل الدخول."),
         ("Private video", "هذا الفيديو خاص."),
