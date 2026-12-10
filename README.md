@@ -2,7 +2,7 @@
 
 # NyxGrab
 
-**محمّل يوتيوب خفيف وسريع لنظام Windows** · *A fast, lightweight YouTube downloader for Windows*
+**برنامج لتحميل فيديو وصوت يوتيوب على ويندوز** · *A light YouTube downloader for Windows*
 
 [![CI](https://github.com/amirsakrGH/NyxGrab/actions/workflows/ci.yml/badge.svg)](https://github.com/amirsakrGH/NyxGrab/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -11,60 +11,68 @@
 
 </div>
 
-## العربية
+<p align="center">
+  <img src="docs/screenshots/preview.png" width="49%" alt="معاينة قائمة تشغيل قبل التحميل">
+  <img src="docs/screenshots/downloads.png" width="49%" alt="قائمة التحميلات">
+</p>
+<p align="center">
+  <img src="docs/screenshots/settings.png" width="45%" alt="الإعدادات">
+</p>
 
-تطبيق سطح مكتب مكتوب بـ **C# / .NET 10 / WPF** (بدون Electron أو WebView) لتحميل الفيديو والصوت من يوتيوب، فيديو فردي أو قائمة تشغيل كاملة، فوق محرك [`yt-dlp`](https://github.com/yt-dlp/yt-dlp) و`ffmpeg`.
+## بالعربي
 
-### المزايا
-- واجهة عربية RTL افتراضياً مع إنجليزية، ووضع داكن/فاتح (Fluent).
-- معاينة ذكية: صورة وعنوان وقناة ومدة، واختيار فيديوهات محددة من قوائم التشغيل.
-- فيديو حتى 4K بصيغ MP4 / MKV / WebM، وصوت MP3 / M4A / Opus / WAV / FLAC مع غلاف ووسوم مدمجة.
-- قائمة تحميلات بتقدم حي (سرعة، حجم، وقت متبقٍّ)، وإيقاف مؤقت / استئناف / إلغاء لكل ملف.
-- استئناف تلقائي وإعادة محاولة عند انقطاع الاتصال، وتحميل متعدد الأجزاء.
-- Cookies من المتصفح، IPv4، بروكسي، ترجمة، SponsorBlock، وسجل تحميلات (SQLite).
-- تحديث `yt-dlp` بضغطة زر أو تلقائياً عند التشغيل.
+NyxGrab برنامج صغير لويندوز، تحمّل به فيديو أو صوت من يوتيوب. تلصق الرابط، فيظهر لك العنوان والصورة، وتختار الجودة وتضغط تحميل. يشتغل فوق [`yt-dlp`](https://github.com/yt-dlp/yt-dlp) و`ffmpeg`، ومكتوب بـ C# و WPF بدون Electron، فهو خفيف.
+
+### ماذا يفعل
+- يحمّل فيديو بجودة حتى 4K (MP4 أو MKV أو WebM)، أو صوت (MP3 أو M4A أو Opus أو WAV أو FLAC).
+- يقبل فيديو واحد أو قائمة تشغيل، وتقدر تختار الفيديوهات اللي تريدها منها.
+- يدمج صورة الغلاف واسم الفنان داخل ملف الأغنية، وغلاف الفيديو داخل MP4 و MKV.
+- لكل تحميل أزرار إيقاف مؤقت واستكمال وإلغاء. وإذا انقطع النت يكمل لوحده.
+- يحفظ سجل بما حمّلته، ويفتح الملف أو المجلد بضغطة.
+- يدعم Cookies من المتصفح، والبروكسي، والترجمة، وSponsorBlock.
+- الواجهة عربية أو إنجليزية، وفيها وضع داكن وفاتح.
+- يحدّث `yt-dlp` من الإعدادات، أو لوحده عند التشغيل.
 
 ### التنزيل
-حمّل المثبّت أو النسخة المحمولة من صفحة [Releases](https://github.com/amirsakrGH/NyxGrab/releases). لا يحتاج تثبيت .NET ولا صلاحيات Admin.
+حمّل المثبّت أو النسخة المحمولة من صفحة [Releases](https://github.com/amirsakrGH/NyxGrab/releases). لا يحتاج تثبيت .NET ولا صلاحيات مدير.
 
 ### البناء من المصدر
-المتطلبات: .NET 10 SDK على Windows.
+تحتاج .NET 10 SDK على ويندوز.
 
 ```powershell
 git clone https://github.com/amirsakrGH/NyxGrab.git
 cd NyxGrab
-powershell -ExecutionPolicy Bypass -File scripts\fetch-tools.ps1   # ينزّل yt-dlp و ffmpeg
+powershell -ExecutionPolicy Bypass -File scripts\fetch-tools.ps1
 dotnet run --project src\NyxGrab
 ```
 
-لبناء المثبّت والنسخة المحمولة (يحتاج [Inno Setup 6](https://jrsoftware.org/isinfo.php) للمثبّت):
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\publish.ps1
-```
+السكربت الأول ينزّل `yt-dlp` و`ffmpeg` وخط Cairo. لبناء المثبّت والنسخة المحمولة شغّل `scripts\publish.ps1` (المثبّت يحتاج [Inno Setup 6](https://jrsoftware.org/isinfo.php)).
 
 ---
 
 ## English
 
-NyxGrab downloads videos and audio from YouTube (single videos or whole playlists) using [`yt-dlp`](https://github.com/yt-dlp/yt-dlp) and `ffmpeg`. It is a native **C# / .NET 10 / WPF** app: no Electron, no WebView, low memory use.
+NyxGrab is a small Windows app for downloading video and audio from YouTube. Paste a link, check the preview, pick a quality and download. It runs on top of [`yt-dlp`](https://github.com/yt-dlp/yt-dlp) and `ffmpeg`, and it is written in C# with WPF (no Electron), so it stays light.
 
-### Features
-- Arabic (RTL) and English UI, dark/light Fluent theme.
-- Preview card, playlist item selection, up to 4K video (MP4/MKV/WebM), audio (MP3/M4A/Opus/WAV/FLAC) with embedded cover art and tags.
-- Download queue with live progress, per-item pause / resume / cancel, automatic resume and retry on network loss, multi-connection fragments.
-- Browser cookies, forced IPv4, proxy, subtitles, SponsorBlock, SQLite history, one-click or automatic `yt-dlp` updates.
+### What it does
+- Video up to 4K (MP4, MKV, WebM) and audio (MP3, M4A, Opus, WAV, FLAC).
+- Single videos or playlists, with the option to pick which videos to download.
+- Embeds cover art and tags into audio files, and cover art into MP4 and MKV.
+- Pause, resume and cancel for each download. It resumes by itself after a network drop.
+- Download history, browser cookies, proxy, subtitles, SponsorBlock.
+- Arabic or English UI, dark and light themes.
+- Updates `yt-dlp` from the settings page, or automatically at startup.
 
 ### Install
-Grab the installer or the portable zip from [Releases](https://github.com/amirsakrGH/NyxGrab/releases). No .NET runtime or admin rights needed.
+Get the installer or the portable zip from [Releases](https://github.com/amirsakrGH/NyxGrab/releases). No .NET runtime or admin rights needed.
 
 ### Build
-Requires the .NET 10 SDK on Windows. Run `scripts\fetch-tools.ps1` once (downloads `yt-dlp`, `ffmpeg`, the Cairo font), then `dotnet run --project src\NyxGrab`.
-`dotnet test tests\NyxGrab.Tests --filter "Category!=Network"` runs the offline tests; the rest download from YouTube.
+You need the .NET 10 SDK on Windows. Run `scripts\fetch-tools.ps1` once (it downloads `yt-dlp`, `ffmpeg` and the Cairo font), then `dotnet run --project src\NyxGrab`.
+`dotnet test NyxGrab.slnx --filter "Category!=Network"` runs the offline tests. The others download from YouTube.
 
 ## Notes
-- Only download content you have the right to download. You are responsible for complying with YouTube's Terms of Service and local law.
-- Some YouTube links (for example auto-generated **Mix** playlists) look different to a signed-in browser than to `yt-dlp`; choose a Cookies source in Settings → Network to get closer to what you see.
+- Only download content you are allowed to download. You are responsible for following YouTube's terms and your local law.
+- YouTube **Mix** playlists are different for each viewer, so the list you see in the app can differ from the one in your browser. Pick a Cookies source in Settings → Network to get closer to it.
 - Third-party components and their licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## License

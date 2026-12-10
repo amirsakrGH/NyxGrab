@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Extensions.DependencyInjection;
+using NyxGrab.Models;
 using NyxGrab.Services;
 using NyxGrab.ViewModels;
 using NyxGrab.Views;
@@ -50,17 +51,71 @@ public class WindowSmokeTests
         Assert.Empty(listener.Errors);
     }
 
-    // Set NYX_SHOT=<dir> to dump window screenshots for a visual check.
+    // Set NYX_SHOT=<dir> to dump window screenshots (README images).
     static void Shot(Window w, string name)
     {
         var dir = Environment.GetEnvironmentVariable("NYX_SHOT");
         if (dir == null) return;
-        var bmp = new System.Windows.Media.Imaging.RenderTargetBitmap((int)w.ActualWidth, (int)w.ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
-        bmp.Render(w);
+        // Render the window itself (rendering its content alone comes out mirrored for RTL), drawn 2x through a brush.
+        var bounds = System.Windows.Media.VisualTreeHelper.GetDescendantBounds(w);
+        var dv = new System.Windows.Media.DrawingVisual();
+        using (var dc = dv.RenderOpen())
+            dc.DrawRectangle(new System.Windows.Media.VisualBrush(w), null, new Rect(0, 0, bounds.Width * 2, bounds.Height * 2));
+        var bmp = new System.Windows.Media.Imaging.RenderTargetBitmap((int)(bounds.Width * 2), (int)(bounds.Height * 2), 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+        bmp.Render(dv);
         var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
         enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));
         using var f = System.IO.File.Create(System.IO.Path.Combine(dir, name + ".png"));
         enc.Save(f);
+    }
+
+    /// <summary>Lets async image downloads finish before a screenshot.</summary>
+    static void Pump(int ms)
+    {
+        var frame = new System.Windows.Threading.DispatcherFrame();
+        var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ms) };
+        t.Tick += (_, _) => { t.Stop(); frame.Continue = false; };
+        t.Start();
+        System.Windows.Threading.Dispatcher.PushFrame(frame);
+    }
+
+    // README screenshots: real metadata/thumbnails of the CC-BY Blender open movies. Needs network.
+    static void Scenes(IServiceProvider sp, MainViewModel vm, MainWindow m)
+    {
+        var svc = sp.GetRequiredService<MediaInfoService>();
+        string[] ids = ["aqz-KE-bpKQ", "eRsGyueVLvQ", "R6MlUcmOul8", "TLkA0RELQ1g", "WhWc3b3KhnY"];
+        var infos = ids.Select(id => svc.FetchAsync("https://www.youtube.com/watch?v=" + id, CancellationToken.None).GetAwaiter().GetResult()).ToList();
+        var entries = infos.Select(i => i.Entries[0]).ToList();
+
+        m.Width = 860; m.Height = 700;
+        vm.Url = "https://www.youtube.com/watch?v=aqz-KE-bpKQ";
+        foreach (var e in entries) vm.Entries.Add(new EntryViewModel(e));
+        vm.Info = new NyxGrab.Models.MediaInfo
+        {
+            SourceUrl = vm.Url, Title = "Blender Open Movies", Channel = "Blender", IsPlaylist = true,
+            Thumbnail = entries[0].Thumbnail, Entries = entries,
+        };
+        m.UpdateLayout(); Pump(7000); m.UpdateLayout();
+        Shot(m, "preview");
+
+        vm.Info = null; vm.Entries.Clear(); vm.Url = "";
+        var queue = sp.GetRequiredService<DownloadQueueService>();
+        var engine = sp.GetRequiredService<DownloadEngineService>();
+        NyxGrab.Models.DownloadRequest Req(NyxGrab.Models.MediaEntry e, NyxGrab.Models.DownloadMode mode) =>
+            new(e.Url, e.Title, e.Thumbnail, mode, 1080, "mp4", "mp3", 320);
+        var items = new[]
+        {
+            (entries[1], NyxGrab.Models.DownloadMode.Video, NyxGrab.Models.DownloadState.Running, 63.0, "4.2 MB/s", "148 MB", "0:12"),
+            (entries[2], NyxGrab.Models.DownloadMode.Audio, NyxGrab.Models.DownloadState.Processing, 100.0, "", "9.4 MB", ""),
+            (entries[0], NyxGrab.Models.DownloadMode.Video, NyxGrab.Models.DownloadState.Done, 100.0, "", "", ""),
+            (entries[3], NyxGrab.Models.DownloadMode.Video, NyxGrab.Models.DownloadState.Queued, 0.0, "", "", ""),
+        };
+        foreach (var (e, mode, state, pct, speed, size, eta) in items)
+            queue.Items.Add(new DownloadItemViewModel(Req(e, mode), queue, engine)
+            { State = state, Percent = pct, SpeedText = speed, SizeText = size, EtaText = eta });
+        m.Height = 600;
+        m.UpdateLayout(); Pump(4000); m.UpdateLayout();
+        Shot(m, "downloads");
     }
 
     // One test: WPF allows a single Application instance per process.
@@ -70,11 +125,17 @@ public class WindowSmokeTests
         var vm = sp.GetRequiredService<MainViewModel>();
         vm.Info = new NyxGrab.Models.MediaInfo { SourceUrl = "u", Title = "عنوان تجريبي", Channel = "قناة", Duration = 215 };
         var m = new MainWindow(vm, sp.GetRequiredService<SettingsService>());
-        m.Show(); m.UpdateLayout(); Shot(m, "main");
+        m.Show(); m.UpdateLayout();
+        if (Environment.GetEnvironmentVariable("NYX_SHOT") != null) Scenes(sp, vm, m);
         var h = new HistoryWindow(sp.GetRequiredService<HistoryViewModel>());
-        h.Show(); h.UpdateLayout(); Shot(h, "history");
+        h.Show(); h.UpdateLayout();
         var w = new SettingsWindow(sp.GetRequiredService<SettingsViewModel>());
-        w.Show(); w.UpdateLayout(); Shot(w, "settings");
+        w.Show(); w.UpdateLayout();
+        if (Environment.GetEnvironmentVariable("NYX_SHOT") != null)
+        {
+            w.Width = 680; w.Height = 700;
+            ((TabControl)w.Content).SelectedIndex = 1; w.UpdateLayout(); Shot(w, "settings");
+        }
         w.Close(); h.Close(); m.Close(); // closing the first window ends the app, so close last
     });
 }
