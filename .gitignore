@@ -1,0 +1,10 @@
+bin/
+obj/
+dist/
+.vs/
+*.user
+*.suo
+.claude/
+graphify-out/
+# downloaded by scripts/fetch-tools.ps1
+src/NyxGrab/Tools/*.exe
