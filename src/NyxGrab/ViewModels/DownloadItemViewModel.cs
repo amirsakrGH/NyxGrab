@@ -27,6 +27,9 @@ public partial class DownloadItemViewModel(DownloadRequest request, DownloadQueu
     [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusText))] string? _error;
     [ObservableProperty] string? _outputPath;
 
+    /// <summary>yt-dlp ran for this item at least once, so it may have a partial file. Kept across restarts.</summary>
+    public bool HasStarted { get; set; }
+
     CancellationTokenSource? _cts;
     bool _pausing;
     long _finishedBytes;   // bytes of streams already completed (video, then audio)
@@ -52,6 +55,7 @@ public partial class DownloadItemViewModel(DownloadRequest request, DownloadQueu
         _pausing = false;
         _finishedBytes = _currentTotal = _currentDownloaded = 0;
         Error = null;
+        HasStarted = true;
         State = DownloadState.Running;
         _ = RunAsync(_cts.Token);
     }

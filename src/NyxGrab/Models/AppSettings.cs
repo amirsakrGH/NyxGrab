@@ -53,4 +53,7 @@ public class AppSettings
     public bool AutoUpdateEngine { get; set; } = true;
     public bool CheckAppUpdates { get; set; } = true;
     public bool ShowMixNote { get; set; } = true;
+
+    // Remembered so a restart does not fetch the link still sitting in the clipboard again
+    public string? LastClipboardUrl { get; set; }
 }

@@ -13,6 +13,7 @@
     <sys:String x:Key="Str.PauseAll">إيقاف الكل</sys:String>
     <sys:String x:Key="Str.ResumeAll">استئناف الكل</sys:String>
     <sys:String x:Key="Str.ClearDone">مسح المكتمل</sys:String>
+    <sys:String x:Key="Str.RemoveNotStarted">حذف ما لم يبدأ</sys:String>
     <sys:String x:Key="Str.Empty">لا توجد تحميلات بعد</sys:String>
     <sys:String x:Key="Str.Fetching">جارٍ جلب معلومات الفيديو…</sys:String>
     <sys:String x:Key="Str.PlaylistAll">قائمة التشغيل كاملة</sys:String>

@@ -206,7 +206,6 @@ public partial class MainViewModel(ThemeService theme, LocalizationService local
 
     static readonly System.Text.RegularExpressions.Regex YouTubeUrl =
         new(@"^https?://(www\.|m\.|music\.)?(youtube\.com|youtu\.be)/\S+$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-    string? _lastClip;
 
     /// <summary>On app activation: if the clipboard holds a new YouTube link, fill the box and fetch it.</summary>
     public void CheckClipboard()
@@ -215,8 +214,10 @@ public partial class MainViewModel(ThemeService theme, LocalizationService local
         string text;
         try { if (!Clipboard.ContainsText()) return; text = Clipboard.GetText().Trim(); }
         catch (System.Runtime.InteropServices.COMException) { return; } // clipboard locked by another app
-        if (text == _lastClip || !YouTubeUrl.IsMatch(text)) return;
-        _lastClip = text;
+        if (text == settings.Current.LastClipboardUrl || !YouTubeUrl.IsMatch(text)) return;
+        settings.Current.LastClipboardUrl = text;
+        try { settings.Save(); }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException) { AppLog.Write("saving settings failed: " + ex.Message); }
         Url = text;
         FetchCommand.Execute(null);
     }
@@ -233,6 +234,7 @@ public partial class MainViewModel(ThemeService theme, LocalizationService local
     [RelayCommand] void PauseAll() => queue.PauseAll();
     [RelayCommand] void ResumeAll() => queue.ResumeAll();
     [RelayCommand] void ClearDone() => queue.ClearDone();
+    [RelayCommand] void RemoveNotStarted() => queue.RemoveNotStarted();
 
     [RelayCommand] void ToggleTheme() => theme.Toggle();
     [RelayCommand] void ToggleLanguage() => localization.Toggle();

@@ -17,6 +17,18 @@ public class HistoryService
         Exec("CREATE TABLE IF NOT EXISTS downloads (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, url TEXT NOT NULL, " +
              "mode TEXT NOT NULL, path TEXT NOT NULL, size INTEGER NOT NULL, finished TEXT NOT NULL)");
         Exec("CREATE TABLE IF NOT EXISTS queue (pos INTEGER PRIMARY KEY, request TEXT NOT NULL, paused INTEGER NOT NULL)");
+        // added in 1.7: rows saved by older versions count as started, so "remove not started" never drops a half download
+        if (!HasColumn("queue", "started")) Exec("ALTER TABLE queue ADD COLUMN started INTEGER NOT NULL DEFAULT 1");
+    }
+
+    bool HasColumn(string table, string column)
+    {
+        using var c = new SqliteConnection(_cs);
+        c.Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = $"SELECT COUNT(*) FROM pragma_table_info('{table}') WHERE name = $n";
+        cmd.Parameters.AddWithValue("$n", column);
+        return (long)cmd.ExecuteScalar()! > 0;
     }
 
     public void Add(string title, string url, string mode, string path, long size) =>
@@ -42,7 +54,7 @@ public class HistoryService
     public void Clear() => Exec("DELETE FROM downloads");
 
     /// <summary>Replaces the saved queue with <paramref name="items"/> (in display order) in one transaction.</summary>
-    public void SaveQueue(IReadOnlyList<(DownloadRequest Request, bool Paused)> items)
+    public void SaveQueue(IReadOnlyList<(DownloadRequest Request, bool Started)> items)
     {
         using var c = new SqliteConnection(_cs);
         c.Open();
@@ -51,22 +63,23 @@ public class HistoryService
         for (var i = 0; i < items.Count; i++)
         {
             using var cmd = c.CreateCommand();
-            cmd.CommandText = "INSERT INTO queue (pos, request, paused) VALUES ($i, $r, $p)";
+            // paused = 1 only so an older version, if reinstalled, does not start these by itself
+            cmd.CommandText = "INSERT INTO queue (pos, request, paused, started) VALUES ($i, $r, 1, $s)";
             cmd.Parameters.AddWithValue("$i", i);
             cmd.Parameters.AddWithValue("$r", JsonSerializer.Serialize(items[i].Request));
-            cmd.Parameters.AddWithValue("$p", items[i].Paused ? 1 : 0);
+            cmd.Parameters.AddWithValue("$s", items[i].Started ? 1 : 0);
             cmd.ExecuteNonQuery();
         }
         tx.Commit();
     }
 
     /// <summary>The saved queue in display order. Rows that no longer parse (e.g. written by another version) are skipped.</summary>
-    public List<(DownloadRequest Request, bool Paused)> LoadQueue()
+    public List<(DownloadRequest Request, bool Started)> LoadQueue()
     {
         using var c = new SqliteConnection(_cs);
         c.Open();
         using var cmd = c.CreateCommand();
-        cmd.CommandText = "SELECT request, paused FROM queue ORDER BY pos";
+        cmd.CommandText = "SELECT request, started FROM queue ORDER BY pos";
         using var r = cmd.ExecuteReader();
         var list = new List<(DownloadRequest, bool)>();
         while (r.Read())

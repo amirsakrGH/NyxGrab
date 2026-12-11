@@ -19,20 +19,21 @@ public class QueuePersistenceTests : IDisposable
     static DownloadRequest Req(string id, DownloadMode mode = DownloadMode.Video) =>
         new($"https://www.youtube.com/watch?v={id}", $"title {id}", null, mode, 1080, "mkv", "flac", 256);
 
-    static DownloadItemViewModel Item(string id, DownloadState s) => new(Req(id), null!, null!) { State = s };
+    static DownloadItemViewModel Item(string id, DownloadState s, bool started = false) =>
+        new(Req(id), null!, null!) { State = s, HasStarted = started };
 
     [Fact]
     public void Snapshot_keeps_unfinished_items_in_order()
     {
         var snap = DownloadQueueService.Snapshot(
         [
-            Item("a", DownloadState.Running), Item("b", DownloadState.Done), Item("c", DownloadState.Paused),
-            Item("d", DownloadState.Failed), Item("e", DownloadState.Queued), Item("f", DownloadState.Canceled),
-            Item("g", DownloadState.Processing),
+            Item("a", DownloadState.Running, true), Item("b", DownloadState.Done, true), Item("c", DownloadState.Paused, true),
+            Item("d", DownloadState.Failed, true), Item("e", DownloadState.Queued), Item("f", DownloadState.Canceled),
+            Item("g", DownloadState.Processing, true),
         ]);
 
         Assert.Equal(["a", "c", "e", "g"], snap.Select(s => s.Request.Url[^1..]));
-        Assert.Equal([false, true, false, false], snap.Select(s => s.Paused)); // running/processing resume next time
+        Assert.Equal([true, true, false, true], snap.Select(s => s.Started));
     }
 
     [Fact]
@@ -45,9 +46,9 @@ public class QueuePersistenceTests : IDisposable
         var loaded = new HistoryService(_db).LoadQueue(); // a new instance = after a restart
         Assert.Equal(2, loaded.Count);
         Assert.Equal(Req("a"), loaded[0].Request);       // every field survives (records compare by value)
-        Assert.False(loaded[0].Paused);
+        Assert.False(loaded[0].Started);
         Assert.Equal(Req("b", DownloadMode.Audio), loaded[1].Request);
-        Assert.True(loaded[1].Paused);
+        Assert.True(loaded[1].Started);
 
         h.SaveQueue([]);
         Assert.Empty(h.LoadQueue());
@@ -71,23 +72,40 @@ public class QueuePersistenceTests : IDisposable
     }
 
     [Fact]
-    public void Restore_brings_back_items_and_exit_saves_running_as_resumable()
+    public void Restore_brings_everything_back_paused_and_starts_nothing()
     {
         var h = new HistoryService(_db);
-        h.SaveQueue([(Req("a"), true), (Req("b"), true)]);
+        h.SaveQueue([(Req("a"), true), (Req("b"), false), (Req("c"), false)]);
 
-        // all saved items are paused, so Restore starts nothing and no yt-dlp process is needed
+        // no engine is passed: starting anything would crash, so this also proves nothing auto-resumes
         var q = new DownloadQueueService(new SettingsService(), null!, h, null!, null!);
         q.Restore();
-        Assert.Equal(["a", "b"], q.Items.Select(i => i.Request.Url[^1..]));
+        Assert.Equal(["a", "b", "c"], q.Items.Select(i => i.Request.Url[^1..]));
         Assert.All(q.Items, i => Assert.Equal(DownloadState.Paused, i.State));
+        Assert.Equal([true, false, false], q.Items.Select(i => i.HasStarted));
 
-        q.Items[1].State = DownloadState.Canceled;  // a state change is saved right away
-        Assert.Single(h.LoadQueue());
+        q.Items[2].State = DownloadState.Canceled;  // a state change is saved right away
+        Assert.Equal(2, h.LoadQueue().Count);
+
+        q.RemoveNotStarted();                       // "b" never began; "a" keeps its partial file
+        Assert.Equal(["a", "c"], q.Items.Select(i => i.Request.Url[^1..]));
 
         q.Items[0].State = DownloadState.Running;   // as if it were downloading when the app closes
         q.Shutdown();
-        var saved = Assert.Single(h.LoadQueue());
-        Assert.False(saved.Paused);                  // comes back queued, so it continues by itself
+        Assert.True(Assert.Single(h.LoadQueue()).Started);
+    }
+
+    [Fact]
+    public void Rows_from_before_the_started_column_count_as_started()
+    {
+        using (var c = new SqliteConnection($"Data Source={_db}"))
+        {
+            c.Open();
+            using var cmd = c.CreateCommand();
+            cmd.CommandText = "CREATE TABLE queue (pos INTEGER PRIMARY KEY, request TEXT NOT NULL, paused INTEGER NOT NULL);" +
+                $"INSERT INTO queue VALUES (0, '{System.Text.Json.JsonSerializer.Serialize(Req("a"))}', 0)";
+            cmd.ExecuteNonQuery();
+        }
+        Assert.True(Assert.Single(new HistoryService(_db).LoadQueue()).Started);
     }
 }

@@ -223,6 +223,7 @@
                 <Button Content="{DynamicResource Str.PauseAll}" Command="{Binding PauseAllCommand}"/>
                 <Button Content="{DynamicResource Str.ResumeAll}" Command="{Binding ResumeAllCommand}"/>
                 <Button Content="{DynamicResource Str.ClearDone}" Command="{Binding ClearDoneCommand}"/>
+                <Button Content="{DynamicResource Str.RemoveNotStarted}" Command="{Binding RemoveNotStartedCommand}"/>
             </StackPanel>
             <TextBlock Text="{DynamicResource Str.Downloads}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
         </DockPanel>

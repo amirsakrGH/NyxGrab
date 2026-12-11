@@ -47,6 +47,13 @@ public class DownloadQueueService(SettingsService settings, DownloadEngineServic
         foreach (var i in Items.Where(i => i.State == DownloadState.Done).ToList()) Items.Remove(i);
     }
 
+    /// <summary>Removes waiting items that never began downloading; started and paused ones keep their partial file.</summary>
+    public void RemoveNotStarted()
+    {
+        foreach (var i in Items.Where(i => !i.HasStarted && i.State is DownloadState.Queued or DownloadState.Paused).ToList())
+            Items.Remove(i);
+    }
+
     public void Remove(DownloadItemViewModel item)
     {
         if (!item.IsActive) Items.Remove(item);
@@ -98,13 +105,13 @@ public class DownloadQueueService(SettingsService settings, DownloadEngineServic
 
     /// <summary>
     /// At startup: brings back the downloads that were unfinished when the app closed, then keeps the saved copy
-    /// up to date on every add, remove and state change. Items that were running or queued continue on their own
-    /// (yt-dlp resumes from the .part files); paused ones stay paused.
+    /// up to date on every add, remove and state change. All of them come back paused: the user resumes them
+    /// (yt-dlp then continues from the .part files).
     /// </summary>
     public void Restore()
     {
-        foreach (var (request, paused) in Load())
-            Items.Add(new DownloadItemViewModel(request, this, engine) { State = paused ? DownloadState.Paused : DownloadState.Queued });
+        foreach (var (request, started) in Load())
+            Items.Add(new DownloadItemViewModel(request, this, engine) { State = DownloadState.Paused, HasStarted = started });
         foreach (var i in Items) i.PropertyChanged += OnItemChanged;
         Items.CollectionChanged += (_, e) =>
         {
@@ -112,12 +119,11 @@ public class DownloadQueueService(SettingsService settings, DownloadEngineServic
             Save();
         };
         _tracking = true;
-        Pump();
     }
 
     /// <summary>
-    /// On exit: saves the queue as it is (running items will resume next time), then stops every yt-dlp process.
-    /// Saving stops first, so the "paused" state the stop causes is not what gets restored.
+    /// On exit: saves the queue as it is, then stops every yt-dlp process.
+    /// Saving stops first, so the stop itself does not change what gets saved.
     /// </summary>
     public void Shutdown()
     {
@@ -126,10 +132,10 @@ public class DownloadQueueService(SettingsService settings, DownloadEngineServic
         foreach (var i in Items.Where(i => i.IsActive).ToList()) i.PauseCommand.Execute(null);
     }
 
-    /// <summary>What to keep across a restart: unfinished items in display order. Running counts as not paused.</summary>
-    public static List<(DownloadRequest Request, bool Paused)> Snapshot(IEnumerable<DownloadItemViewModel> items) =>
+    /// <summary>What to keep across a restart: unfinished items in display order, and whether each one began.</summary>
+    public static List<(DownloadRequest Request, bool Started)> Snapshot(IEnumerable<DownloadItemViewModel> items) =>
         items.Where(i => i.State is DownloadState.Queued or DownloadState.Running or DownloadState.Processing or DownloadState.Paused)
-             .Select(i => (i.Request, i.State == DownloadState.Paused)).ToList();
+             .Select(i => (i.Request, i.HasStarted)).ToList();
 
     void OnItemChanged(object? sender, PropertyChangedEventArgs e)
     {
