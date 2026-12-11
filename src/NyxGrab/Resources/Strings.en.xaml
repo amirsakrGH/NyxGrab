@@ -10,6 +10,9 @@
     <sys:String x:Key="Str.Theme">Toggle theme</sys:String>
     <sys:String x:Key="Str.Language">العربية</sys:String>
     <sys:String x:Key="Str.Downloads">Downloads</sys:String>
+    <sys:String x:Key="Str.PauseAll">Pause all</sys:String>
+    <sys:String x:Key="Str.ResumeAll">Resume all</sys:String>
+    <sys:String x:Key="Str.ClearDone">Clear completed</sys:String>
     <sys:String x:Key="Str.Empty">No downloads yet</sys:String>
     <sys:String x:Key="Str.Fetching">Fetching video details…</sys:String>
     <sys:String x:Key="Str.PlaylistAll">Entire playlist</sys:String>

@@ -17,7 +17,7 @@ public static class ErrorTranslator
         ("Unsupported URL", "الرابط غير صالح أو غير مدعوم."),
         ("is not a valid URL", "الرابط غير صالح."),
         ("HTTP Error 429", "طلبات كثيرة من يوتيوب. انتظر قليلاً أو استخدم Cookies."),
-        ("HTTP Error 403", "رفض يوتيوب الطلب (403). حدّث محرك التحميل أو استخدم Cookies."),
+        ("HTTP Error 403", "رفض يوتيوب الطلب (403) رغم إعادة المحاولة. اضغط إعادة المحاولة لاحقاً، أو حدّث محرك التحميل، أو استخدم Cookies."),
         ("Unable to download", "تعذّر الاتصال. تحقق من الإنترنت."),
         ("getaddrinfo failed", "لا يوجد اتصال بالإنترنت."),
         ("Temporary failure in name resolution", "لا يوجد اتصال بالإنترنت."),

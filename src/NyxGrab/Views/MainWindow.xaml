@@ -208,7 +208,25 @@
         </Border>
 
         <!-- Downloads -->
-        <ItemsControl ItemsSource="{Binding Downloads}" Margin="0,16,0,0">
+        <DockPanel Margin="0,20,0,8">
+            <DockPanel.Style>
+                <Style TargetType="DockPanel">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Downloads.Count}" Value="0"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DockPanel.Style>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <StackPanel.Resources>
+                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Padding" Value="12,4"/><Setter Property="Margin" Value="6,0,0,0"/></Style>
+                </StackPanel.Resources>
+                <Button Content="{DynamicResource Str.PauseAll}" Command="{Binding PauseAllCommand}"/>
+                <Button Content="{DynamicResource Str.ResumeAll}" Command="{Binding ResumeAllCommand}"/>
+                <Button Content="{DynamicResource Str.ClearDone}" Command="{Binding ClearDoneCommand}"/>
+            </StackPanel>
+            <TextBlock Text="{DynamicResource Str.Downloads}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        </DockPanel>
+        <ItemsControl ItemsSource="{Binding Downloads}">
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
                     <Border Style="{StaticResource Card}" Margin="0,0,0,8" Padding="12">

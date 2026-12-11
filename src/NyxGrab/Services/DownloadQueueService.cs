@@ -19,8 +19,32 @@ public class DownloadQueueService(SettingsService settings, DownloadEngineServic
 
     public void Enqueue(DownloadRequest request)
     {
-        Items.Insert(0, new DownloadItemViewModel(request, this, engine));
+        Items.Add(new DownloadItemViewModel(request, this, engine)); // a playlist keeps YouTube's order
         Pump();
+    }
+
+    /// <summary>Stops everything unfinished; queued items first, so a paused download frees no slot for them.</summary>
+    public void PauseAll()
+    {
+        foreach (var i in Items.Where(i => i.State == DownloadState.Queued).ToList()) i.PauseCommand.Execute(null);
+        foreach (var i in Items.Where(i => i.IsActive).ToList()) i.PauseCommand.Execute(null);
+    }
+
+    /// <summary>Queues paused and failed items again, top to bottom.</summary>
+    public void ResumeAll()
+    {
+        foreach (var i in Items.ToList())
+        {
+            if (i.State == DownloadState.Paused) i.State = DownloadState.Queued;
+            else if (i.State == DownloadState.Failed) { i.Percent = 0; i.State = DownloadState.Queued; }
+        }
+        Pump();
+    }
+
+    /// <summary>Removes finished downloads from the list (they stay in History), so what is left is easy to see.</summary>
+    public void ClearDone()
+    {
+        foreach (var i in Items.Where(i => i.State == DownloadState.Done).ToList()) Items.Remove(i);
     }
 
     public void Remove(DownloadItemViewModel item)
@@ -28,17 +52,17 @@ public class DownloadQueueService(SettingsService settings, DownloadEngineServic
         if (!item.IsActive) Items.Remove(item);
     }
 
-    /// <summary>Starts queued items (oldest first) until the concurrency limit is reached.</summary>
+    /// <summary>Starts queued items from the top of the list until the concurrency limit is reached.</summary>
     public void Pump()
     {
-        var limit = Math.Clamp(settings.Current.ConcurrentDownloads, 1, 5);
-        var running = Items.Count(i => i.IsActive);
-        foreach (var item in Items.Reverse().Where(i => i.State == DownloadState.Queued).ToList())
-        {
-            if (running >= limit) break;
-            item.Start();
-            running++;
-        }
+        foreach (var item in NextToStart(Items, Math.Clamp(settings.Current.ConcurrentDownloads, 1, 5))) item.Start();
+    }
+
+    /// <summary>The queued items that fit in the free slots, from the top of the list.</summary>
+    public static List<DownloadItemViewModel> NextToStart(IEnumerable<DownloadItemViewModel> items, int limit)
+    {
+        var list = items.ToList();
+        return list.Where(i => i.State == DownloadState.Queued).Take(Math.Max(0, limit - list.Count(i => i.IsActive))).ToList();
     }
 
     /// <summary>

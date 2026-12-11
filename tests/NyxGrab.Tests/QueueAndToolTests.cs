@@ -8,8 +8,39 @@ namespace NyxGrab.Tests;
 
 public class QueueAndToolTests
 {
-    static DownloadItemViewModel Item(DownloadState s) =>
-        new(new DownloadRequest("u", "t", null, DownloadMode.Video, 0, "mp4", "mp3", 320), null!, null!) { State = s };
+    static DownloadItemViewModel Item(DownloadState s, string url = "u") =>
+        new(new DownloadRequest(url, "t", null, DownloadMode.Video, 0, "mp4", "mp3", 320), null!, null!) { State = s };
+
+    [Fact]
+    public void Starts_from_the_top_of_the_list()
+    {
+        var items = new[] { Item(DownloadState.Done, "1"), Item(DownloadState.Running, "2"), Item(DownloadState.Queued, "3"),
+                            Item(DownloadState.Queued, "4"), Item(DownloadState.Queued, "5") };
+        Assert.Equal(["3", "4"], DownloadQueueService.NextToStart(items, 3).Select(i => i.Request.Url)); // 1 running + 2 free slots
+        Assert.Empty(DownloadQueueService.NextToStart(items, 1));
+    }
+
+    [Fact]
+    public void Pause_all_and_clear_completed()
+    {
+        var q = new DownloadQueueService(new SettingsService(), null!, null!, null!, null!);
+        foreach (var s in new[] { DownloadState.Done, DownloadState.Queued, DownloadState.Paused, DownloadState.Done, DownloadState.Failed })
+            q.Items.Add(new DownloadItemViewModel(new DownloadRequest("u", "t", null, DownloadMode.Video, 0, "mp4", "mp3", 320), q, null!) { State = s });
+
+        q.PauseAll();
+        Assert.Equal(DownloadState.Paused, q.Items[1].State); // queued -> paused, nothing starts
+
+        q.ClearDone();
+        Assert.Equal([DownloadState.Paused, DownloadState.Paused, DownloadState.Failed], q.Items.Select(i => i.State));
+    }
+
+    [Theory]
+    [InlineData("ERROR: unable to download video data: HTTP Error 403: Forbidden", true)]
+    [InlineData("ERROR: [download] Got error: HTTP Error 403: Forbidden", true)]
+    [InlineData("ERROR: [youtube] x: Private video", false)]   // retrying cannot help
+    [InlineData("HTTP Error 429: Too Many Requests", false)]   // retrying at once makes it worse
+    public void Only_a_403_is_retried_by_itself(string error, bool expected) =>
+        Assert.Equal(expected, DownloadEngineService.IsTransient(error));
 
     [Theory]
     [InlineData(DownloadState.Done, DownloadState.Done, true)]

@@ -230,6 +230,10 @@ public partial class MainViewModel(ThemeService theme, LocalizationService local
         OnPropertyChanged(nameof(ShowMixNote)); // the setting may have changed
     }
 
+    [RelayCommand] void PauseAll() => queue.PauseAll();
+    [RelayCommand] void ResumeAll() => queue.ResumeAll();
+    [RelayCommand] void ClearDone() => queue.ClearDone();
+
     [RelayCommand] void ToggleTheme() => theme.Toggle();
     [RelayCommand] void ToggleLanguage() => localization.Toggle();
 }
