@@ -23,6 +23,8 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 Compression=lzma2
 SolidCompression=yes
+; ffprobe.exe is ~110MB away from the nearly identical ffmpeg.exe; a dictionary larger than that stores it almost for free
+LZMADictionarySize=131072
 WizardStyle=modern
 ; Same name as App.xaml.cs: setup and uninstall ask the user to close NyxGrab (also when it sits in the tray)
 AppMutex=NyxGrab-B6C4F2A1-7E3D-4C59-9A18-5D0E2F7A9B31

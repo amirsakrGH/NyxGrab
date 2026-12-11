@@ -6,7 +6,7 @@ each under its own license.
 | Component | Use | License |
 |---|---|---|
 | [yt-dlp](https://github.com/yt-dlp/yt-dlp) | Download engine (bundled `yt-dlp.exe`) | The Unlicense |
-| [FFmpeg](https://ffmpeg.org) (gyan.dev "essentials" build) | Merging / audio conversion (bundled `ffmpeg.exe`, `ffprobe.exe`) | GPL v3 (this build); source: <https://ffmpeg.org/download.html#get-sources> |
+| [FFmpeg](https://ffmpeg.org) (gyan.dev "essentials" build) | Merging / audio conversion (bundled `ffmpeg.exe`, `ffprobe.exe`) | GPL v3 (this build); source of the bundled 9.1: [FFmpeg tag n9.1](https://github.com/FFmpeg/FFmpeg/tree/n9.1) ([tarball](https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz)), build: [GyanD/codexffmpeg 9.1](https://github.com/GyanD/codexffmpeg/releases/tag/9.1) ([libraries](https://www.gyan.dev/ffmpeg/builds/#libraries)) |
 | [Cairo font](https://fonts.google.com/specimen/Cairo) | UI font (`Resources/Fonts/Cairo.ttf`) | SIL Open Font License 1.1 |
 | [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) | MVVM helpers | MIT |
 | [Microsoft.Extensions.DependencyInjection](https://github.com/dotnet/runtime) | Dependency injection | MIT |

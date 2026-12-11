@@ -45,22 +45,24 @@ public class EngineService(SettingsService settings)
     }
 
     /// <summary>
-    /// Removes leftover .part/.ytdl files from the top of both save folders, and yt-dlp's cache.
+    /// Empties NyxGrab's own temp folder in both save folders (see <see cref="ArgsBuilder.TempDir"/>), and yt-dlp's cache.
     /// Top level only: the save folder may be a shared one (e.g. Downloads) holding other apps' files in subfolders.
     /// Callers must not run this while any download can still resume, or its .part files are lost.
     /// </summary>
     public async Task<int> ClearTempAsync()
     {
         var n = 0;
-        foreach (var dir in new[] { settings.Current.VideoDir, settings.Current.AudioDir }.Distinct().Where(Directory.Exists))
-            foreach (var f in Directory.EnumerateFiles(dir, "*.*", SearchOption.TopDirectoryOnly)
-                         .Where(f => f.EndsWith(".part", StringComparison.OrdinalIgnoreCase)
-                                  || f.EndsWith(".ytdl", StringComparison.OrdinalIgnoreCase)
-                                  || f.Contains(".part-Frag", StringComparison.OrdinalIgnoreCase)))
+        foreach (var temp in new[] { settings.Current.VideoDir, settings.Current.AudioDir }.Distinct()
+                     .Select(ArgsBuilder.TempDir).Where(Directory.Exists))
+        {
+            foreach (var f in Directory.EnumerateFiles(temp, "*", SearchOption.AllDirectories))
             {
                 try { File.Delete(f); n++; }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             }
+            try { Directory.Delete(temp, true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // a file is still locked
+        }
         try { await RunAsync(ToolPaths.YtDlp, ["--rm-cache-dir"]); }
         catch (System.ComponentModel.Win32Exception ex) { AppLog.Write("rm-cache-dir failed: " + ex.Message); }
         return n;

@@ -62,6 +62,8 @@ public class DownloadTests
                 Req(DownloadMode.Video, 360), _ => seen++, () => { }, CancellationToken.None);
             Assert.True(File.Exists(file));
             Assert.True(seen > 0);
+            Assert.Equal(dir, Path.GetDirectoryName(file));                                // moved out of the temp folder
+            Assert.Empty(Directory.GetFiles(ArgsBuilder.TempDir(dir), "*", SearchOption.AllDirectories)); // partials went there, not next to the file
         }
         finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
     }

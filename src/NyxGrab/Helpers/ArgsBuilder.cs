@@ -7,6 +7,9 @@ public static class ArgsBuilder
 {
     public const string ProgressPrefix = "NYXP|";
 
+    /// <summary>yt-dlp's partial files go here, so clearing temp files never touches another app's files.</summary>
+    public static string TempDir(string saveDir) => Path.Combine(saveDir, ".nyxgrab-temp");
+
     /// <param name="pathFile">yt-dlp writes the final file path here (UTF-8); stdout is unreliable for non-ASCII on Windows.</param>
     public static List<string> Build(DownloadRequest r, AppSettings s, string pathFile)
     {
@@ -21,7 +24,8 @@ public static class ArgsBuilder
             "--progress-template",
             $"download:{ProgressPrefix}%(progress.status)s|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s",
             "--print-to-file", "after_move:%(filepath)s", pathFile, "--no-quiet",
-            "-o", Path.Combine(dir, s.FileTemplate),
+            // yt-dlp ignores -P when the template is an absolute path; then temp files land next to the output as before
+            "-P", "home:" + dir, "-P", "temp:" + TempDir(dir), "-o", s.FileTemplate,
         };
 
         if (r.Mode == DownloadMode.Video)

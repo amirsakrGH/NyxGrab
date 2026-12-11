@@ -19,7 +19,8 @@ public class DownloadEngineService(SettingsService settings)
     public async Task<string?> RunAsync(DownloadRequest request, Action<ProgressInfo> onProgress, Action onProcessing, CancellationToken ct)
     {
         var s = settings.Current;
-        Directory.CreateDirectory(request.Mode == DownloadMode.Audio ? s.AudioDir : s.VideoDir);
+        var dir = request.Mode == DownloadMode.Audio ? s.AudioDir : s.VideoDir;
+        Directory.CreateDirectory(ArgsBuilder.TempDir(dir)).Attributes |= FileAttributes.Hidden;
 
         var psi = ToolPaths.YtDlpStartInfo();
         var pathFile = Path.Combine(Path.GetTempPath(), $"nyxgrab-{Guid.NewGuid():N}.path");

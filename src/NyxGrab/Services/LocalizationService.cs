@@ -7,8 +7,12 @@ public class LocalizationService(SettingsService settings)
 {
     ResourceDictionary? _strings;
 
-    public void Apply() =>
+    public void Apply()
+    {
+        // a hand-edited settings.json with an unknown language must not stop the app from starting
+        if (settings.Current.Language is not ("ar" or "en")) settings.Current.Language = "ar";
         _strings = ResourceSwap.Apply(_strings, $"Resources/Strings.{settings.Current.Language}.xaml");
+    }
 
     public void Toggle()
     {
