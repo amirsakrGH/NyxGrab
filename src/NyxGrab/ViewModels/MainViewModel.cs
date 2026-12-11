@@ -155,6 +155,9 @@ public partial class MainViewModel(ThemeService theme, LocalizationService local
             SetEntries(info.Entries);
             WholePlaylist = true;
             Info = info;
+            // a YouTube Music link means the user wants the song, not the video
+            if (Uri.TryCreate(Url.Trim(), UriKind.Absolute, out var u) && u.Host.Equals("music.youtube.com", StringComparison.OrdinalIgnoreCase))
+                AudioMode = true;
         }
         catch (OperationCanceledException) { }
         catch (MediaInfoException ex)
