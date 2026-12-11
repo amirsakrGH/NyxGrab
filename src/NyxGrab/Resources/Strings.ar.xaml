@@ -96,6 +96,7 @@
     <sys:String x:Key="Str.NotifyDone">اكتمل التحميل</sys:String>
     <sys:String x:Key="Str.ShutdownPrompt">سيُغلق الجهاز بعد 60 ثانية. هل تريد إلغاء الإغلاق؟</sys:String>
     <sys:String x:Key="Str.ClearHistory">مسح السجل</sys:String>
+    <sys:String x:Key="Str.ClearHistoryConfirm">مسح كل السجل؟ لا يمكن التراجع عن هذا، والملفات المحمّلة نفسها لن تُحذف.</sys:String>
     <sys:String x:Key="Str.HistoryEmpty">السجل فارغ</sys:String>
     <sys:String x:Key="Str.MixNote">تنبيه: هذه قائمة Mix يولّدها يوتيوب لكل مشاهد، فقد تختلف الفيديوهات هنا عمّا تراه في المتصفح. للحصول على نفس القائمة اختر مصدر Cookies من الإعدادات > الشبكة، أو استخدم رابط قائمة تشغيل عادية.</sys:String>
     <sys:String x:Key="Str.Later">لاحقاً</sys:String>

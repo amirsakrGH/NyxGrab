@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
+using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NyxGrab.Helpers;
@@ -45,6 +46,7 @@ public partial class HistoryViewModel : ObservableObject
     [RelayCommand]
     void Clear()
     {
+        if (MessageBox.Show(Ui.Str("Str.ClearHistoryConfirm"), "NyxGrab", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         _history.Clear();
         Entries.Clear();
         OnPropertyChanged(nameof(IsEmpty));

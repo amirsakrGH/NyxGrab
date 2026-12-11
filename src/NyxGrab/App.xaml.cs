@@ -1,4 +1,5 @@
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using NyxGrab.Services;
@@ -11,9 +12,30 @@ public partial class App : Application
 {
     public static IServiceProvider Services { get; private set; } = null!;
 
+    // Same name as AppMutex in installer\NyxGrab.iss. A second copy would restore the saved queue
+    // and download the same files at the same time as the first one.
+    const string InstanceName = "NyxGrab-B6C4F2A1-7E3D-4C59-9A18-5D0E2F7A9B31";
+    static Mutex? _instance; // kept in a field so it lives as long as the process
+    static EventWaitHandle? _showSignal;
+
+    [DllImport("user32.dll")]
+    static extern bool AllowSetForegroundWindow(int processId);
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        _instance = new Mutex(true, InstanceName, out bool first);
+        _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, InstanceName + "-show");
+        if (!first)
+        {
+            AllowSetForegroundWindow(-1); // let the running copy bring its window to the front
+            _showSignal.Set();
+            Shutdown();
+            return;
+        }
+        ThreadPool.RegisterWaitForSingleObject(_showSignal,
+            (_, _) => Dispatcher.BeginInvoke(TrayService.ShowMainWindow), null, Timeout.Infinite, false);
 
         DispatcherUnhandledException += (_, ev) =>
         {
@@ -68,6 +90,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        if (Services == null) { base.OnExit(e); return; } // the second copy that only woke up the first one
         Services.GetRequiredService<DownloadQueueService>().Shutdown();
         Services.GetRequiredService<TrayService>().Dispose();
         base.OnExit(e);

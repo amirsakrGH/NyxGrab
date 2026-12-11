@@ -96,6 +96,7 @@
     <sys:String x:Key="Str.NotifyDone">Download complete</sys:String>
     <sys:String x:Key="Str.ShutdownPrompt">The PC will shut down in 60 seconds. Cancel the shutdown?</sys:String>
     <sys:String x:Key="Str.ClearHistory">Clear history</sys:String>
+    <sys:String x:Key="Str.ClearHistoryConfirm">Clear the whole history? This cannot be undone. Your downloaded files will not be deleted.</sys:String>
     <sys:String x:Key="Str.HistoryEmpty">No history yet</sys:String>
     <sys:String x:Key="Str.MixNote">Note: this is a YouTube Mix, generated per viewer, so the videos may differ from what your browser shows. Pick a Cookies source in Settings > Network to match it, or use a regular playlist link.</sys:String>
     <sys:String x:Key="Str.Later">Later</sys:String>

@@ -24,6 +24,8 @@ ArchitecturesInstallIn64BitMode=x64compatible
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+; Same name as App.xaml.cs: setup and uninstall ask the user to close NyxGrab (also when it sits in the tray)
+AppMutex=NyxGrab-B6C4F2A1-7E3D-4C59-9A18-5D0E2F7A9B31
 
 [Languages]
 Name: "arabic"; MessagesFile: "compiler:Languages\Arabic.isl"
