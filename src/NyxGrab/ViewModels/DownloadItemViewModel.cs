@@ -48,6 +48,9 @@ public partial class DownloadItemViewModel(DownloadRequest request, DownloadQueu
         ? Error
         : Application.Current.TryFindResource($"Str.State.{State}") as string ?? State.ToString();
 
+    /// <summary>Re-reads the status text after the language changed.</summary>
+    public void RefreshText() => OnPropertyChanged(nameof(StatusText));
+
     /// <summary>Called by the queue; marks Running synchronously so slot counting stays correct.</summary>
     internal void Start()
     {
@@ -66,6 +69,8 @@ public partial class DownloadItemViewModel(DownloadRequest request, DownloadQueu
         {
             OutputPath = await engine.RunAsync(Request, OnProgress, () => { Percent = 100; SpeedText = EtaText = ""; State = DownloadState.Processing; }, ct);
             Percent = 100;
+            // progress only knew the streams' sizes; show the merged file's real size, as History does
+            if (OutputPath != null && File.Exists(OutputPath)) SizeText = Format.Size(new FileInfo(OutputPath).Length);
             State = DownloadState.Done;
         }
         catch (OperationCanceledException) { State = _pausing ? DownloadState.Paused : DownloadState.Canceled; }

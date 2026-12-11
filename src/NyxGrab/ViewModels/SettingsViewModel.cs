@@ -119,7 +119,7 @@ public partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     void ResetDefaults()
     {
-        if (MessageBox.Show(Ui.Str("Str.ResetConfirm"), "NyxGrab", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        if (Ui.Message(Ui.Str("Str.ResetConfirm"), MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         _store.Reset();
         LoadSpeed();
         OnPropertyChanged(string.Empty); // rebind every setting to the fresh object

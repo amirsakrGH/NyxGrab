@@ -37,6 +37,7 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <TextBox Text="{Binding Url, UpdateSourceTrigger=PropertyChanged}" Height="40"
+                         AutomationProperties.Name="{DynamicResource Str.UrlHint}"
                          VerticalContentAlignment="Center" FlowDirection="LeftToRight"/>
                 <TextBlock Text="{DynamicResource Str.UrlHint}" IsHitTestVisible="False" VerticalAlignment="Center"
                            Margin="12,0" Foreground="{DynamicResource SubTextBrush}">
@@ -88,7 +89,7 @@
             </DockPanel>
         </Border>
         <!-- Error / status -->
-        <TextBlock Text="{Binding Error}" Foreground="#E5484D" TextWrapping="Wrap" Margin="4,12,4,0"
+        <TextBlock Text="{Binding Error}" Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap" Margin="4,12,4,0"
                   >
             <TextBlock.Style>
                 <Style TargetType="TextBlock">
@@ -140,7 +141,7 @@
                         <RadioButton Content="{DynamicResource Str.PlaylistAll}" IsChecked="{Binding WholePlaylist}" Margin="0,0,16,0"/>
                         <RadioButton Content="{DynamicResource Str.CurrentOnly}"/>
                     </StackPanel>
-                    <TextBlock Text="{DynamicResource Str.MixNote}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="#E5A23C"
+                    <TextBlock Text="{DynamicResource Str.MixNote}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource WarningBrush}"
                                Visibility="{Binding ShowMixNote, Converter={StaticResource BoolToVis}}"/>
                     <DockPanel Margin="0,10,0,0" IsEnabled="{Binding WholePlaylist}">
                         <TextBlock DockPanel.Dock="Right" Text="{Binding SelectionText}" VerticalAlignment="Center"
@@ -148,21 +149,26 @@
                         <CheckBox IsChecked="{Binding AllSelected}" Content="{DynamicResource Str.SelectAll}" FontWeight="SemiBold"/>
                     </DockPanel>
                     <ListBox ItemsSource="{Binding Entries}" MaxHeight="220" Margin="0,4,0,0"
-                             Background="Transparent" BorderThickness="0"
+                             Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch"
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                              IsEnabled="{Binding WholePlaylist}">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <CheckBox IsChecked="{Binding IsSelected}">
-                                    <StackPanel Orientation="Horizontal">
+                                <CheckBox IsChecked="{Binding IsSelected}" HorizontalContentAlignment="Stretch">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
                                         <Border Width="64" Height="36" CornerRadius="4" ClipToBounds="True" Margin="8,0"
                                                 Background="{DynamicResource BgBrush}">
                                             <Image Stretch="UniformToFill" Source="{Binding Entry.Thumbnail, Converter={StaticResource Thumb}, ConverterParameter=96}"/>
                                         </Border>
-                                        <TextBlock Text="{Binding Entry.Title}" VerticalAlignment="Center" MaxWidth="520" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Text="{Binding DurationText}" Margin="12,0,0,0" VerticalAlignment="Center"
+                                        <TextBlock Grid.Column="1" Text="{Binding Entry.Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding DurationText}" Margin="12,0" VerticalAlignment="Center"
                                                    Foreground="{DynamicResource SubTextBrush}"/>
-                                    </StackPanel>
+                                    </Grid>
                                 </CheckBox>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
@@ -177,8 +183,8 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <RadioButton Content="{DynamicResource Str.Video}" IsChecked="True" Margin="0,0,12,0"/>
-                        <RadioButton Content="{DynamicResource Str.Audio}" IsChecked="{Binding AudioMode}"/>
+                        <RadioButton Content="{DynamicResource Str.Video}" IsChecked="True" Margin="0,0,16,0" MinWidth="0"/>
+                        <RadioButton Content="{DynamicResource Str.Audio}" IsChecked="{Binding AudioMode}" MinWidth="0"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="16,0" FlowDirection="LeftToRight" HorizontalAlignment="Center">
                         <StackPanel.Resources>
@@ -192,13 +198,13 @@
                                     </Style.Triggers>
                                 </Style>
                             </StackPanel.Style>
-                            <ComboBox ItemsSource="{Binding VideoQualities}" DisplayMemberPath="Label"
+                            <ComboBox ItemsSource="{Binding VideoQualities}" DisplayMemberPath="Label" AutomationProperties.Name="{DynamicResource Str.Quality}"
                                       SelectedValuePath="Height" SelectedValue="{Binding MaxHeight}"/>
-                            <ComboBox ItemsSource="{Binding VideoFormats}" SelectedItem="{Binding VideoFormat}"/>
+                            <ComboBox ItemsSource="{Binding VideoFormats}" SelectedItem="{Binding VideoFormat}" AutomationProperties.Name="{DynamicResource Str.FormatLabel}"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Visibility="{Binding AudioMode, Converter={StaticResource BoolToVis}}">
-                            <ComboBox ItemsSource="{Binding AudioBitrates}" SelectedItem="{Binding AudioBitrate}"/>
-                            <ComboBox ItemsSource="{Binding AudioFormats}" SelectedItem="{Binding AudioFormat}"/>
+                            <ComboBox ItemsSource="{Binding AudioBitrates}" SelectedItem="{Binding AudioBitrate}" AutomationProperties.Name="{DynamicResource Str.Bitrate}"/>
+                            <ComboBox ItemsSource="{Binding AudioFormats}" SelectedItem="{Binding AudioFormat}" AutomationProperties.Name="{DynamicResource Str.FormatLabel}"/>
                         </StackPanel>
                     </StackPanel>
                     <Button Grid.Column="2" Style="{StaticResource PrimaryButton}" MinWidth="120"
@@ -208,25 +214,29 @@
         </Border>
 
         <!-- Downloads -->
-        <DockPanel Margin="0,20,0,8">
-            <DockPanel.Style>
-                <Style TargetType="DockPanel">
+        <Grid Margin="0,20,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.Style>
+                <Style TargetType="Grid">
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding Downloads.Count}" Value="0"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                     </Style.Triggers>
                 </Style>
-            </DockPanel.Style>
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                <StackPanel.Resources>
-                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Padding" Value="12,4"/><Setter Property="Margin" Value="6,0,0,0"/></Style>
-                </StackPanel.Resources>
+            </Grid.Style>
+            <WrapPanel Grid.Column="1" HorizontalAlignment="Right" Margin="12,0,0,0">
+                <WrapPanel.Resources>
+                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Padding" Value="12,4"/><Setter Property="Margin" Value="6,3,0,3"/></Style>
+                </WrapPanel.Resources>
                 <Button Content="{DynamicResource Str.PauseAll}" Command="{Binding PauseAllCommand}"/>
                 <Button Content="{DynamicResource Str.ResumeAll}" Command="{Binding ResumeAllCommand}"/>
                 <Button Content="{DynamicResource Str.ClearDone}" Command="{Binding ClearDoneCommand}"/>
                 <Button Content="{DynamicResource Str.RemoveNotStarted}" Command="{Binding RemoveNotStartedCommand}"/>
-            </StackPanel>
+            </WrapPanel>
             <TextBlock Text="{DynamicResource Str.Downloads}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
-        </DockPanel>
+        </Grid>
         <ItemsControl ItemsSource="{Binding Downloads}">
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
@@ -271,7 +281,7 @@
                                         ToolTip="{DynamicResource Str.Retry}" Visibility="{Binding CanRetry, Converter={StaticResource BoolToVis}}"/>
                                 <Button Style="{StaticResource IconButton}" Content="&#xE711;" Command="{Binding CancelCommand}"
                                         ToolTip="{DynamicResource Str.Cancel}" Visibility="{Binding CanCancel, Converter={StaticResource BoolToVis}}"/>
-                                <Button Style="{StaticResource IconButton}" Content="&#xE8AD;" Command="{Binding OpenFileCommand}"
+                                <Button Style="{StaticResource IconButton}" Content="&#xE8E5;" Command="{Binding OpenFileCommand}"
                                         ToolTip="{DynamicResource Str.PlayFile}" Visibility="{Binding IsDone, Converter={StaticResource BoolToVis}}"/>
                                 <Button Style="{StaticResource IconButton}" Content="&#xE838;" Command="{Binding OpenFolderCommand}"
                                         ToolTip="{DynamicResource Str.OpenFolder}" Visibility="{Binding IsDone, Converter={StaticResource BoolToVis}}"/>

@@ -46,7 +46,7 @@ public partial class HistoryViewModel : ObservableObject
     [RelayCommand]
     void Clear()
     {
-        if (MessageBox.Show(Ui.Str("Str.ClearHistoryConfirm"), "NyxGrab", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        if (Ui.Message(Ui.Str("Str.ClearHistoryConfirm"), MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         _history.Clear();
         Entries.Clear();
         OnPropertyChanged(nameof(IsEmpty));

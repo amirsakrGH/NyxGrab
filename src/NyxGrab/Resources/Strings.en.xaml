@@ -117,4 +117,8 @@
     <sys:String x:Key="Str.Checking">Checking…</sys:String>
     <sys:String x:Key="Str.UpToDate">You are up to date</sys:String>
     <sys:String x:Key="Str.UpdateCheckFailed">Could not check. Check your connection.</sys:String>
+    <sys:String x:Key="Str.Close">Close</sys:String>
+    <sys:String x:Key="Str.Quality">Quality</sys:String>
+    <sys:String x:Key="Str.FormatLabel">Format</sys:String>
+    <sys:String x:Key="Str.Bitrate">Bitrate</sys:String>
 </ResourceDictionary>

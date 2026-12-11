@@ -117,4 +117,8 @@
     <sys:String x:Key="Str.Checking">جارٍ الفحص…</sys:String>
     <sys:String x:Key="Str.UpToDate">أنت تستخدم آخر إصدار</sys:String>
     <sys:String x:Key="Str.UpdateCheckFailed">تعذّر الفحص. تحقق من الإنترنت.</sys:String>
+    <sys:String x:Key="Str.Close">إغلاق</sys:String>
+    <sys:String x:Key="Str.Quality">الجودة</sys:String>
+    <sys:String x:Key="Str.FormatLabel">الصيغة</sys:String>
+    <sys:String x:Key="Str.Bitrate">معدل البت</sys:String>
 </ResourceDictionary>

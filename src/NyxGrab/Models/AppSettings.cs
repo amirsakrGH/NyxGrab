@@ -54,6 +54,13 @@ public class AppSettings
     public bool CheckAppUpdates { get; set; } = true;
     public bool ShowMixNote { get; set; } = true;
 
+    // Main window placement (device-independent units); null until the window is first closed
+    public double? WindowLeft { get; set; }
+    public double? WindowTop { get; set; }
+    public double? WindowWidth { get; set; }
+    public double? WindowHeight { get; set; }
+    public bool WindowMaximized { get; set; }
+
     // Remembered so a restart does not fetch the link still sitting in the clipboard again
     public string? LastClipboardUrl { get; set; }
 }

@@ -44,7 +44,7 @@ public partial class App : Application
         DispatcherUnhandledException += (_, ev) =>
         {
             NyxGrab.Helpers.AppLog.Write("unhandled: " + ev.Exception);
-            MessageBox.Show(ev.Exception.Message, "NyxGrab", MessageBoxButton.OK, MessageBoxImage.Error);
+            NyxGrab.Helpers.Ui.Message(ev.Exception.Message, MessageBoxButton.OK, MessageBoxImage.Error);
             // keep running only if the main window is up; a startup failure would leave an invisible process
             ev.Handled = MainWindow?.IsLoaded == true;
         };

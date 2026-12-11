@@ -5,6 +5,8 @@
     <SolidColorBrush x:Key="BorderBrush" Color="#2E2E3A"/>
     <SolidColorBrush x:Key="TextBrush" Color="#F2F2F7"/>
     <SolidColorBrush x:Key="SubTextBrush" Color="#9A9AAE"/>
-    <SolidColorBrush x:Key="AccentBrush" Color="#7C5CFF"/>
-    <SolidColorBrush x:Key="AccentHoverBrush" Color="#6A49F0"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#6E4CF5"/>
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#5D3CE0"/>
+    <SolidColorBrush x:Key="ErrorBrush" Color="#FF6369"/>
+    <SolidColorBrush x:Key="WarningBrush" Color="#E5A23C"/>
 </ResourceDictionary>

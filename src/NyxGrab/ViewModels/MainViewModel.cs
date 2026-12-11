@@ -202,10 +202,13 @@ public partial class MainViewModel(ThemeService theme, LocalizationService local
     [RelayCommand]
     void OpenHistory()
     {
-        var w = App.Services.GetRequiredService<NyxGrab.Views.HistoryWindow>();
-        w.Owner = Application.Current.MainWindow;
-        w.ShowDialog();
+        // modeless, so downloads stay visible and controllable; a second click brings the open one forward
+        if (_history is { IsLoaded: true }) { _history.Activate(); return; }
+        _history = App.Services.GetRequiredService<NyxGrab.Views.HistoryWindow>();
+        _history.Owner = Application.Current.MainWindow;
+        _history.Show();
     }
+    Window? _history;
 
     static readonly System.Text.RegularExpressions.Regex YouTubeUrl =
         new(@"^https?://(www\.|m\.|music\.)?(youtube\.com|youtu\.be)/\S+$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
@@ -232,6 +235,7 @@ public partial class MainViewModel(ThemeService theme, LocalizationService local
         w.Owner = Application.Current.MainWindow;
         w.ShowDialog();
         OnPropertyChanged(nameof(ShowMixNote)); // the setting may have changed
+        RefreshTexts();                         // and so may the language
     }
 
     [RelayCommand] void PauseAll() => queue.PauseAll();
@@ -240,5 +244,16 @@ public partial class MainViewModel(ThemeService theme, LocalizationService local
     [RelayCommand] void RemoveNotStarted() => queue.RemoveNotStarted();
 
     [RelayCommand] void ToggleTheme() => theme.Toggle();
-    [RelayCommand] void ToggleLanguage() => localization.Toggle();
+    [RelayCommand]
+    void ToggleLanguage()
+    {
+        localization.Toggle();
+        RefreshTexts();
+    }
+
+    // status texts are computed in code, so they don't follow the swapped string resources on their own
+    void RefreshTexts()
+    {
+        foreach (var d in Downloads) d.RefreshText();
+    }
 }

@@ -16,8 +16,19 @@
             <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}"/>
             <Setter Property="FontSize" Value="12"/>
         </Style>
+        <!-- Fluent marks the selected tab too faintly to see -->
+        <Style TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
     </Window.Resources>
-    <TabControl Margin="12" Background="Transparent">
+    <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <TabControl Margin="12,12,12,0" Background="Transparent">
 <TabItem Header="{DynamicResource Str.Tab.General}"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20">
 <StackPanel Margin="0,0,0,14"><TextBlock Style="{StaticResource Lbl}" Text="{DynamicResource Str.VideoDir}"/>
 <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBox Text="{Binding Settings.VideoDir}" FlowDirection="LeftToRight" VerticalContentAlignment="Center" Height="32"/><Button Grid.Column="1" Margin="8,0,0,0" Padding="14,0" Content="{DynamicResource Str.Browse}" Command="{Binding BrowseVideoDirCommand}"/></Grid></StackPanel>
@@ -46,9 +57,9 @@
 </StackPanel></ScrollViewer></TabItem>
 <TabItem Header="{DynamicResource Str.Tab.Downloads}"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20">
 <StackPanel Margin="0,0,0,14"><TextBlock Style="{StaticResource Lbl}" Text="{DynamicResource Str.ConcurrentDownloads}"/>
-<StackPanel Orientation="Horizontal"><Slider Width="260" Minimum="1" Maximum="5" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Settings.ConcurrentDownloads}"/><TextBlock Margin="12,0,0,0" Width="30" Text="{Binding Settings.ConcurrentDownloads}"/></StackPanel></StackPanel>
+<StackPanel Orientation="Horizontal"><Slider Width="260" AutomationProperties.Name="{DynamicResource Str.ConcurrentDownloads}" Minimum="1" Maximum="5" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Settings.ConcurrentDownloads}"/><TextBlock Margin="12,0,0,0" Width="30" Text="{Binding Settings.ConcurrentDownloads}"/></StackPanel></StackPanel>
 <StackPanel Margin="0,0,0,14"><TextBlock Style="{StaticResource Lbl}" Text="{DynamicResource Str.ConcurrentFragments}"/>
-<StackPanel Orientation="Horizontal"><Slider Width="260" Minimum="1" Maximum="16" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Settings.ConcurrentFragments}"/><TextBlock Margin="12,0,0,0" Width="30" Text="{Binding Settings.ConcurrentFragments}"/></StackPanel></StackPanel>
+<StackPanel Orientation="Horizontal"><Slider Width="260" AutomationProperties.Name="{DynamicResource Str.ConcurrentFragments}" Minimum="1" Maximum="16" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Settings.ConcurrentFragments}"/><TextBlock Margin="12,0,0,0" Width="30" Text="{Binding Settings.ConcurrentFragments}"/></StackPanel></StackPanel>
 <StackPanel Margin="0,0,0,14"><TextBlock Style="{StaticResource Lbl}" Text="{DynamicResource Str.SpeedLimit}"/>
 <StackPanel Orientation="Horizontal"><TextBox Width="90" Height="32" VerticalContentAlignment="Center" Text="{Binding SpeedValue}"/><RadioButton Margin="12,0,0,0" VerticalAlignment="Center" Content="KB/s" IsChecked="True"/><RadioButton Margin="12,0,0,0" VerticalAlignment="Center" Content="MB/s" IsChecked="{Binding SpeedIsMb}"/><TextBlock Margin="12,0,0,0" VerticalAlignment="Center" Style="{StaticResource Hint}" Text="{DynamicResource Str.ZeroUnlimited}"/></StackPanel></StackPanel>
 <StackPanel Margin="0,0,0,14"><TextBlock Style="{StaticResource Lbl}" Text="{DynamicResource Str.Retries}"/>
@@ -79,13 +90,14 @@
 </ComboBox></StackPanel>
 <StackPanel Orientation="Horizontal" Margin="0,0,0,14"><CheckBox IsChecked="{Binding Settings.SubtitleArabic}" Content="{DynamicResource Str.SubAr}" Margin="0,0,16,0"/><CheckBox IsChecked="{Binding Settings.SubtitleEnglish}" Content="{DynamicResource Str.SubEn}"/></StackPanel>
 <CheckBox Margin="0,0,0,12" IsChecked="{Binding Settings.SponsorBlock}" Content="{DynamicResource Str.SponsorBlock}"/>
+<CheckBox Margin="0,0,0,12" IsChecked="{Binding Settings.ShowMixNote}" Content="{DynamicResource Str.ShowMixNote}"/>
 </StackPanel></ScrollViewer></TabItem>
 <TabItem Header="{DynamicResource Str.Tab.Network}"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20">
 <CheckBox Margin="0,0,0,12" IsChecked="{Binding Settings.ForceIPv4}" Content="{DynamicResource Str.ForceIPv4}"/>
 <StackPanel Margin="0,0,0,14"><TextBlock Style="{StaticResource Lbl}" Text="{DynamicResource Str.Proxy}"/>
 <StackPanel><TextBox Height="32" VerticalContentAlignment="Center" FlowDirection="LeftToRight" Text="{Binding Settings.Proxy}"/><TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0" Text="{DynamicResource Str.ProxyHint}"/></StackPanel></StackPanel>
 <StackPanel Margin="0,0,0,14"><TextBlock Style="{StaticResource Lbl}" Text="{DynamicResource Str.CookiesLabel}"/>
-<ComboBox SelectedValuePath="Tag" SelectedValue="{Binding Settings.Cookies}" HorizontalAlignment="Left" MinWidth="200">
+<ComboBox x:Name="CookiesBox" SelectedValuePath="Tag" SelectedValue="{Binding Settings.Cookies}" HorizontalAlignment="Left" MinWidth="200">
   <ComboBoxItem Tag="{x:Static m:CookieSource.None}" Content="{DynamicResource Str.CookNone}"/>
   <ComboBoxItem Tag="{x:Static m:CookieSource.Chrome}" Content="Chrome"/>
   <ComboBoxItem Tag="{x:Static m:CookieSource.Edge}" Content="Edge"/>
@@ -93,8 +105,7 @@
   <ComboBoxItem Tag="{x:Static m:CookieSource.File}" Content="{DynamicResource Str.CookFile}"/>
 </ComboBox>
 <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0" TextWrapping="Wrap" Text="{DynamicResource Str.CookiesHint}"/></StackPanel>
-<CheckBox Margin="0,0,0,12" IsChecked="{Binding Settings.ShowMixNote}" Content="{DynamicResource Str.ShowMixNote}"/>
-<StackPanel Margin="0,0,0,14"><TextBlock Style="{StaticResource Lbl}" Text="{DynamicResource Str.CookiesFile}"/>
+<StackPanel Margin="0,0,0,14"><StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SelectedValue, ElementName=CookiesBox}" Value="{x:Static m:CookieSource.File}"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style><TextBlock Style="{StaticResource Lbl}" Text="{DynamicResource Str.CookiesFile}"/>
 <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBox Text="{Binding Settings.CookiesFile}" FlowDirection="LeftToRight" VerticalContentAlignment="Center" Height="32"/><Button Grid.Column="1" Margin="8,0,0,0" Padding="14,0" Content="{DynamicResource Str.Browse}" Command="{Binding BrowseCookiesCommand}"/></Grid></StackPanel>
 </StackPanel></ScrollViewer></TabItem>
 <TabItem Header="{DynamicResource Str.Tab.Engine}"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20">
@@ -110,4 +121,8 @@
 <WrapPanel><Button Margin="0,0,8,8" Padding="14,6" Content="{DynamicResource Str.ClearTemp}" Command="{Binding ClearTempCommand}"/><Button Margin="0,0,8,8" Padding="14,6" Content="{DynamicResource Str.OpenLogs}" Command="{Binding OpenLogsCommand}"/><Button Margin="0,0,8,8" Padding="14,6" Content="{DynamicResource Str.ResetDefaults}" Command="{Binding ResetDefaultsCommand}"/></WrapPanel>
 </StackPanel></ScrollViewer></TabItem>
     </TabControl>
+    <!-- IsCancel closes the dialog (also on Esc); settings are saved on close -->
+    <Button Grid.Row="1" Style="{StaticResource PrimaryButton}" IsCancel="True" MinWidth="110" Margin="24,8,24,16"
+            HorizontalAlignment="Right" Content="{DynamicResource Str.Close}"/>
+    </Grid>
 </Window>

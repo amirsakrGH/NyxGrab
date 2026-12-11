@@ -19,7 +19,7 @@ public class PostActionService(SettingsService settings)
             case AfterAction.Shutdown:
                 // 60 s grace period; the dialog lets the user abort (shutdown /a)
                 Process.Start(new ProcessStartInfo("shutdown.exe", "/s /t 60") { CreateNoWindow = true, UseShellExecute = false });
-                if (MessageBox.Show(Ui.Str("Str.ShutdownPrompt"), "NyxGrab", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
+                if (Ui.Message(Ui.Str("Str.ShutdownPrompt"), MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
                     Process.Start(new ProcessStartInfo("shutdown.exe", "/a") { CreateNoWindow = true, UseShellExecute = false });
                 break;
         }
