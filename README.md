@@ -4,6 +4,8 @@
 
 **برنامج لتحميل فيديو وصوت يوتيوب على ويندوز** · *A light YouTube downloader for Windows*
 
+**[⬇ تحميل · Download](https://amirsakrgh.github.io/NyxGrab/)**
+
 [![CI](https://github.com/amirsakrGH/NyxGrab/actions/workflows/ci.yml/badge.svg)](https://github.com/amirsakrGH/NyxGrab/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
@@ -35,7 +37,7 @@ NyxGrab برنامج صغير لويندوز، تحمّل به فيديو أو �
 - يحدّث `yt-dlp` من الإعدادات، أو لوحده عند التشغيل.
 
 ### التنزيل
-حمّل المثبّت أو النسخة المحمولة من صفحة [Releases](https://github.com/amirsakrGH/NyxGrab/releases). لا يحتاج تثبيت .NET ولا صلاحيات مدير.
+حمّل آخر إصدار من [صفحة البرنامج](https://amirsakrgh.github.io/NyxGrab/)، أو المثبّت والنسخة المحمولة من صفحة [Releases](https://github.com/amirsakrGH/NyxGrab/releases). لا يحتاج تثبيت .NET ولا صلاحيات مدير.
 
 ### البناء من المصدر
 تحتاج .NET 10 SDK على ويندوز.
@@ -66,7 +68,7 @@ NyxGrab is a small Windows app for downloading video and audio from YouTube. Pas
 - Updates `yt-dlp` from the settings page, or automatically at startup.
 
 ### Install
-Get the installer or the portable zip from [Releases](https://github.com/amirsakrGH/NyxGrab/releases). No .NET runtime or admin rights needed.
+Download the latest version from the [website](https://amirsakrgh.github.io/NyxGrab/), or get the installer or the portable zip from [Releases](https://github.com/amirsakrGH/NyxGrab/releases). No .NET runtime or admin rights needed.
 
 ### Build
 You need the .NET 10 SDK on Windows. Run `scripts\fetch-tools.ps1` once (it downloads pinned `yt-dlp` and `ffmpeg` builds and checks their SHA256), then `dotnet run --project src\NyxGrab`.
