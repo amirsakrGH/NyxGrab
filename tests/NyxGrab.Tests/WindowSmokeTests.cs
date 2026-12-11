@@ -119,6 +119,27 @@ public class WindowSmokeTests
         Shot(m, "downloads");
     }
 
+    // The playlist header checkbox: some -> all -> none, and Download is off with nothing ticked.
+    static void SelectAllCycles(MainViewModel vm)
+    {
+        var entries = Enumerable.Range(0, 3).Select(n => new NyxGrab.Models.MediaEntry($"id{n}", $"t{n}", null, null, null, $"https://www.youtube.com/watch?v=x{n}")).ToList();
+        vm.SetEntries(entries);
+        vm.Info = new NyxGrab.Models.MediaInfo { SourceUrl = "u", Title = "list", IsPlaylist = true, Entries = entries };
+        Assert.Equal(true, vm.AllSelected);
+        vm.Entries[1].IsSelected = false;
+        Assert.Null(vm.AllSelected);                      // some
+        Assert.Equal("2 / 3", vm.SelectionText);
+        vm.AllSelected = false;                           // what WPF sends when the "some" box is clicked
+        Assert.Equal(true, vm.AllSelected);               // -> all
+        vm.AllSelected = false;
+        Assert.Equal(false, vm.AllSelected);              // -> none
+        Assert.False(vm.DownloadCommand.CanExecute(null));
+        vm.WholePlaylist = false;                         // "current video only" needs no ticks
+        Assert.True(vm.DownloadCommand.CanExecute(null));
+        vm.WholePlaylist = true;
+        vm.SetEntries([]);
+    }
+
     // One test: WPF allows a single Application instance per process.
     [Fact]
     public void Both_windows_build_without_binding_errors() => RunSta(sp =>
@@ -128,6 +149,8 @@ public class WindowSmokeTests
         vm.Update = new UpdateInfo("v9.9.9", "https://example.com"); // exercise the banner bindings
         var m = new MainWindow(vm, sp.GetRequiredService<SettingsService>());
         m.Show(); m.UpdateLayout();
+        SelectAllCycles(vm);
+        vm.IsBusy = true; m.UpdateLayout(); vm.IsBusy = false; // the loading card builds and animates
         if (Environment.GetEnvironmentVariable("NYX_SHOT") != null) Scenes(sp, vm, m);
         var h = new HistoryWindow(sp.GetRequiredService<HistoryViewModel>());
         h.Show(); h.UpdateLayout();

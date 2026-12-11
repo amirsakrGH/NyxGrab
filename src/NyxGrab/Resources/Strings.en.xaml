@@ -11,7 +11,7 @@
     <sys:String x:Key="Str.Language">العربية</sys:String>
     <sys:String x:Key="Str.Downloads">Downloads</sys:String>
     <sys:String x:Key="Str.Empty">No downloads yet</sys:String>
-    <sys:String x:Key="Str.Fetching">Fetching…</sys:String>
+    <sys:String x:Key="Str.Fetching">Fetching video details…</sys:String>
     <sys:String x:Key="Str.PlaylistAll">Entire playlist</sys:String>
     <sys:String x:Key="Str.CurrentOnly">Current video only</sys:String>
     <sys:String x:Key="Str.Cancel">Cancel</sys:String>
@@ -99,6 +99,8 @@
     <sys:String x:Key="Str.ClearHistoryConfirm">Clear the whole history? This cannot be undone. Your downloaded files will not be deleted.</sys:String>
     <sys:String x:Key="Str.HistoryEmpty">No history yet</sys:String>
     <sys:String x:Key="Str.MixNote">Note: this is a YouTube Mix, generated per viewer, so the videos may differ from what your browser shows. Pick a Cookies source in Settings > Network to match it, or use a regular playlist link.</sys:String>
+    <sys:String x:Key="Str.SelectAll">Select all</sys:String>
+    <sys:String x:Key="Str.ShowMixNote">Show the note on YouTube Mix playlists</sys:String>
     <sys:String x:Key="Str.Later">Later</sys:String>
     <sys:String x:Key="Str.ViewDownload">View and download</sys:String>
     <sys:String x:Key="Str.UpdateAvailable">A new version is available</sys:String>

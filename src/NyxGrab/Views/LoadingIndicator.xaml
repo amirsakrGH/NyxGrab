@@ -1,0 +1,61 @@
+<UserControl x:Class="NyxGrab.Views.LoadingIndicator"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             AutomationProperties.Name="{DynamicResource Str.Fetching}">
+    <!-- A ghost of the preview card that is about to appear: a sound wave dances in the thumbnail
+         while a soft light sweeps across the placeholder lines. -->
+    <UserControl.Resources>
+        <Storyboard x:Key="Run" RepeatBehavior="Forever">
+            <DoubleAnimation Storyboard.TargetName="Sweep" Storyboard.TargetProperty="X" From="-1" To="1" Duration="0:0:1.6" RepeatBehavior="Forever">
+                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+        </Storyboard>
+        <Style x:Key="Bar" TargetType="Rectangle">
+            <Setter Property="Width" Value="6"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Margin" Value="3,0"/>
+            <Setter Property="RadiusX" Value="3"/>
+            <Setter Property="RadiusY" Value="3"/>
+            <Setter Property="Fill" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+        </Style>
+        <Style x:Key="Line" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Border Style="{StaticResource Card}">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Width="192" Height="108" CornerRadius="8" Background="{DynamicResource BgBrush}">
+                <StackPanel x:Name="Wave" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+
+            <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center">
+                <Border Style="{StaticResource Line}" Height="16" CornerRadius="8" Width="260"/>
+                <Border Style="{StaticResource Line}" Height="12" CornerRadius="6" Width="170" Margin="0,10,0,0"/>
+                <Border Style="{StaticResource Line}" Height="12" CornerRadius="6" Width="90" Margin="0,8,0,0"/>
+                <TextBlock Text="{DynamicResource Str.Fetching}" Foreground="{DynamicResource SubTextBrush}" Margin="0,14,0,0"/>
+            </StackPanel>
+
+            <!-- the sweeping light, over the whole card -->
+            <Rectangle Grid.ColumnSpan="2" IsHitTestVisible="False" RadiusX="8" RadiusY="8">
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.3">
+                        <LinearGradientBrush.RelativeTransform>
+                            <TranslateTransform x:Name="Sweep" X="-1"/>
+                        </LinearGradientBrush.RelativeTransform>
+                        <GradientStop Color="#007C5CFF" Offset="0.3"/>
+                        <GradientStop Color="#227C5CFF" Offset="0.5"/>
+                        <GradientStop Color="#007C5CFF" Offset="0.7"/>
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+        </Grid>
+    </Border>
+</UserControl>

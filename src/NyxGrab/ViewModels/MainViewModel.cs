@@ -16,13 +16,14 @@ public partial class MainViewModel(ThemeService theme, LocalizationService local
     [NotifyCanExecuteChangedFor(nameof(FetchCommand))]
     string _url = "";
 
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasInfo), nameof(DurationText))]
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasInfo), nameof(DurationText), nameof(ShowMixNote))]
+    [NotifyCanExecuteChangedFor(nameof(DownloadCommand))]
     MediaInfo? _info;
 
     [ObservableProperty] string? _error;
     [ObservableProperty] bool _isBusy;
     /// <summary>For a watch?v=..&amp;list=.. link: true = whole playlist, false = just that video.</summary>
-    [ObservableProperty] bool _wholePlaylist = true;
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(DownloadCommand))] bool _wholePlaylist = true;
 
     // Download options
     [ObservableProperty] bool _audioMode;
@@ -102,6 +103,41 @@ public partial class MainViewModel(ThemeService theme, LocalizationService local
     public string DurationText => Format.Duration(Info?.Duration);
     public ObservableCollection<EntryViewModel> Entries { get; } = [];
 
+    public bool ShowMixNote => Info?.IsMix == true && settings.Current.ShowMixNote;
+
+    /// <summary>Header checkbox of the playlist: true = all, false = none, null = some.</summary>
+    public bool? AllSelected
+    {
+        get => Entries.All(e => e.IsSelected) ? true : Entries.Any(e => e.IsSelected) ? null : false;
+        set
+        {
+            // a click on the "some" state arrives as false; selecting all is what users expect there
+            var select = value == true || AllSelected == null;
+            foreach (var e in Entries) e.IsSelected = select;
+        }
+    }
+
+    public string SelectionText => $"{Entries.Count(e => e.IsSelected)} / {Entries.Count}";
+
+    public void SetEntries(IEnumerable<MediaEntry> entries)
+    {
+        Entries.Clear();
+        foreach (var e in entries)
+        {
+            var vm = new EntryViewModel(e);
+            vm.PropertyChanged += (_, _) => OnSelectionChanged();
+            Entries.Add(vm);
+        }
+        OnSelectionChanged();
+    }
+
+    void OnSelectionChanged()
+    {
+        OnPropertyChanged(nameof(AllSelected));
+        OnPropertyChanged(nameof(SelectionText));
+        DownloadCommand.NotifyCanExecuteChanged();
+    }
+
     [RelayCommand]
     void Paste()
     {
@@ -116,8 +152,7 @@ public partial class MainViewModel(ThemeService theme, LocalizationService local
         try
         {
             var info = await mediaInfo.FetchAsync(Url.Trim(), ct);
-            Entries.Clear();
-            foreach (var e in info.Entries) Entries.Add(new EntryViewModel(e));
+            SetEntries(info.Entries);
             WholePlaylist = true;
             Info = info;
         }
@@ -131,7 +166,10 @@ public partial class MainViewModel(ThemeService theme, LocalizationService local
     }
     bool CanFetch() => !string.IsNullOrWhiteSpace(Url);
 
-    [RelayCommand]
+    // nothing to queue when every playlist item is unticked
+    bool CanDownload() => Info is { } i && !(i.IsPlaylist && WholePlaylist && !Entries.Any(e => e.IsSelected));
+
+    [RelayCommand(CanExecute = nameof(CanDownload))]
     void Download()
     {
         if (Info is not { } info) return;
@@ -146,7 +184,7 @@ public partial class MainViewModel(ThemeService theme, LocalizationService local
                 AudioMode ? DownloadMode.Audio : DownloadMode.Video, MaxHeight, VideoFormat, AudioFormat, AudioBitrate));
 
         Info = null;
-        Entries.Clear();
+        SetEntries([]);
         Url = "";
     }
 
@@ -189,6 +227,7 @@ public partial class MainViewModel(ThemeService theme, LocalizationService local
         var w = App.Services.GetRequiredService<NyxGrab.Views.SettingsWindow>();
         w.Owner = Application.Current.MainWindow;
         w.ShowDialog();
+        OnPropertyChanged(nameof(ShowMixNote)); // the setting may have changed
     }
 
     [RelayCommand] void ToggleTheme() => theme.Toggle();

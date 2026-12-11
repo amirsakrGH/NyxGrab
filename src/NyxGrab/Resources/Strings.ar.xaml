@@ -11,7 +11,7 @@
     <sys:String x:Key="Str.Language">English</sys:String>
     <sys:String x:Key="Str.Downloads">التحميلات</sys:String>
     <sys:String x:Key="Str.Empty">لا توجد تحميلات بعد</sys:String>
-    <sys:String x:Key="Str.Fetching">جارٍ الجلب…</sys:String>
+    <sys:String x:Key="Str.Fetching">جارٍ جلب معلومات الفيديو…</sys:String>
     <sys:String x:Key="Str.PlaylistAll">قائمة التشغيل كاملة</sys:String>
     <sys:String x:Key="Str.CurrentOnly">الفيديو الحالي فقط</sys:String>
     <sys:String x:Key="Str.Cancel">إلغاء</sys:String>
@@ -99,6 +99,8 @@
     <sys:String x:Key="Str.ClearHistoryConfirm">مسح كل السجل؟ لا يمكن التراجع عن هذا، والملفات المحمّلة نفسها لن تُحذف.</sys:String>
     <sys:String x:Key="Str.HistoryEmpty">السجل فارغ</sys:String>
     <sys:String x:Key="Str.MixNote">تنبيه: هذه قائمة Mix يولّدها يوتيوب لكل مشاهد، فقد تختلف الفيديوهات هنا عمّا تراه في المتصفح. للحصول على نفس القائمة اختر مصدر Cookies من الإعدادات > الشبكة، أو استخدم رابط قائمة تشغيل عادية.</sys:String>
+    <sys:String x:Key="Str.SelectAll">تحديد الكل</sys:String>
+    <sys:String x:Key="Str.ShowMixNote">إظهار التنبيه على قوائم Mix في يوتيوب</sys:String>
     <sys:String x:Key="Str.Later">لاحقاً</sys:String>
     <sys:String x:Key="Str.ViewDownload">عرض وتنزيل</sys:String>
     <sys:String x:Key="Str.UpdateAvailable">يوجد إصدار جديد</sys:String>

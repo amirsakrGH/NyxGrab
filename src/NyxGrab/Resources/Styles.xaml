@@ -1,5 +1,8 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:h="clr-namespace:NyxGrab.Helpers">
+
+    <h:ThumbnailConverter x:Key="Thumb"/>
 
     <!-- Cairo is bundled in Resources/Fonts; Segoe UI is the fallback until the .ttf files are added -->
     <FontFamily x:Key="AppFont">pack://application:,,,/Resources/Fonts/#Cairo, Segoe UI</FontFamily>

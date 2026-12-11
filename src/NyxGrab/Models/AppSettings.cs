@@ -52,4 +52,5 @@ public class AppSettings
     // Engine
     public bool AutoUpdateEngine { get; set; } = true;
     public bool CheckAppUpdates { get; set; } = true;
+    public bool ShowMixNote { get; set; } = true;
 }
