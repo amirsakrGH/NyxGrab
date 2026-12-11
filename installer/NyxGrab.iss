@@ -11,6 +11,9 @@
 AppId={{B6C4F2A1-7E3D-4C59-9A18-5D0E2F7A9B31}
 AppName={#AppName}
 AppVersion={#AppVersion}
+; SignPath only signs files whose version info names the product and version
+VersionInfoVersion={#AppVersion}
+VersionInfoProductName={#AppName}
 DefaultDirName={autopf}\{#AppName}
 DefaultGroupName={#AppName}
 PrivilegesRequired=lowest

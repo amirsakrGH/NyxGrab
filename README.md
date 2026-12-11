@@ -79,5 +79,16 @@ You need the .NET 10 SDK on Windows. Run `scripts\fetch-tools.ps1` once (it down
 - YouTube **Mix** playlists are different for each viewer, so the list you see in the app can differ from the one in your browser. Pick a Cookies source in Settings → Network to get closer to it.
 - Third-party components and their licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
+## Code signing policy
+Windows releases are signed with free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+Only `NyxGrab.exe` and the installer are signed: they are built from this repository by the [Release workflow](.github/workflows/release.yml). The bundled third-party tools (yt-dlp, FFmpeg) keep their upstream form.
+
+- Committers and reviewers: [Amir Sakr](https://github.com/amirsakrGH)
+- Approvers: [Amir Sakr](https://github.com/amirsakrGH)
+
+**Privacy:** NyxGrab sends no telemetry and has no analytics. It connects only to:
+- the sites of the links you paste (through yt-dlp), to download what you ask for;
+- GitHub, to check for a new NyxGrab version and to update yt-dlp. Both are on by default and can be turned off in Settings.
+
 ## License
 [MIT](LICENSE) © 2026 Amir Sakr

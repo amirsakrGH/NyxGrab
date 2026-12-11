@@ -1,4 +1,7 @@
 # Builds dist\NyxGrab (self-contained, single file), the portable zip, and the installer if Inno Setup is installed.
+# -Step app builds only dist\NyxGrab; -Step package only zips it and builds the installer.
+# The release workflow runs them apart so it can sign NyxGrab.exe in between.
+param([ValidateSet('all', 'app', 'package')][string]$Step = 'all')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $dist = Join-Path $root 'dist'
@@ -9,10 +12,14 @@ if ($LASTEXITCODE -or -not $version) { throw 'could not read Version from the cs
 
 if (-not (Test-Path (Join-Path $root 'src\NyxGrab\Tools\yt-dlp.exe'))) { & (Join-Path $PSScriptRoot 'fetch-tools.ps1') }
 
-Remove-Item $dist -Recurse -Force -ErrorAction SilentlyContinue
-dotnet publish $csproj -c Release --self-contained -o (Join-Path $dist 'NyxGrab')
-if ($LASTEXITCODE) { throw 'publish failed' }
-Remove-Item (Join-Path $dist 'NyxGrab\*.pdb') -ErrorAction SilentlyContinue
+if ($Step -ne 'package') {
+    Remove-Item $dist -Recurse -Force -ErrorAction SilentlyContinue
+    dotnet publish $csproj -c Release --self-contained -o (Join-Path $dist 'NyxGrab')
+    if ($LASTEXITCODE) { throw 'publish failed' }
+    Remove-Item (Join-Path $dist 'NyxGrab\*.pdb') -ErrorAction SilentlyContinue
+    if ($Step -eq 'app') { return }
+}
+Remove-Item (Join-Path $dist 'NyxGrab-*') -ErrorAction SilentlyContinue
 
 Compress-Archive (Join-Path $dist 'NyxGrab\*') (Join-Path $dist 'NyxGrab-portable.zip')
 
