@@ -10,7 +10,10 @@ public static class AppLog
     const long MaxBytes = 1024 * 1024;
     static readonly Lock Gate = new(); // the unobserved-task handler writes from the finalizer thread
 
-    public static void Write(string message) => Append(Path.Combine(Dir, "nyxgrab.log"), message, MaxBytes);
+    /// <summary>The tests point this at a temp file so they never write into the user's real log.</summary>
+    public static string FilePath { get; set; } = Path.Combine(Dir, "nyxgrab.log");
+
+    public static void Write(string message) => Append(FilePath, message, MaxBytes);
 
     /// <summary>
     /// Appends one line. Past <paramref name="maxBytes"/> the file becomes "&lt;name&gt;.old" (replacing the

@@ -50,15 +50,22 @@ public partial class MainViewModel(ThemeService theme, LocalizationService local
     }
 
     [ObservableProperty] string _updateStatus = "";
+    CancellationTokenSource? _updateCts;
 
     [RelayCommand]
-    Task OpenUpdateAsync() => Update is { } u ? ApplyUpdateAsync(u, s => UpdateStatus = s) : Task.CompletedTask;
+    async Task OpenUpdateAsync()
+    {
+        if (Update is not { } u) return;
+        using var cts = _updateCts = new CancellationTokenSource();
+        try { await ApplyUpdateAsync(u, s => UpdateStatus = s, cts.Token); }
+        finally { _updateCts = null; } // never leave a disposed source for DismissUpdate to cancel
+    }
 
     /// <summary>
     /// Installed copy: downloads and checks the installer, then closes; setup installs silently and starts NyxGrab again.
     /// Unfinished downloads resume after the restart (the queue is saved on exit). Portable copy: opens the release page.
     /// </summary>
-    public static async Task ApplyUpdateAsync(UpdateInfo u, Action<string> status)
+    public static async Task ApplyUpdateAsync(UpdateInfo u, Action<string> status, CancellationToken ct = default)
     {
         if (!u.CanInstall)
         {
@@ -69,10 +76,13 @@ public partial class MainViewModel(ThemeService theme, LocalizationService local
         status(text);
         try
         {
-            App.InstallerOnExit = await UpdateCheckService.DownloadSetupAsync(u, new Progress<int>(p => status($"{text} {p}%")));
+            var setup = await UpdateCheckService.DownloadSetupAsync(u, new Progress<int>(p => status($"{text} {p}%")), ct);
+            if (ct.IsCancellationRequested) return; // closed in the last moment of the download
+            App.InstallerOnExit = setup;
             status(Ui.Str("Str.UpdateInstalling"));
             Application.Current.Shutdown();
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { status(""); } // the partial file goes at next start
         catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException
                                        or System.IO.IOException or UnauthorizedAccessException)
         {
@@ -81,7 +91,12 @@ public partial class MainViewModel(ThemeService theme, LocalizationService local
         }
     }
 
-    [RelayCommand] void DismissUpdate() => Update = null;
+    [RelayCommand]
+    void DismissUpdate()
+    {
+        _updateCts?.Cancel(); // closing the banner also stops a running update download
+        Update = null;
+    }
 
     public bool HasInfo => Info != null;
     public string DurationText => Format.Duration(Info?.Duration);

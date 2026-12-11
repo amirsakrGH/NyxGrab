@@ -19,6 +19,18 @@ public class UpdateCheckService
     static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(10) };
     static readonly HttpClient Download = new() { Timeout = TimeSpan.FromHours(1) }; // ~120 MB on a slow line
 
+    static readonly string UpdateDir = Path.Combine(Path.GetTempPath(), "NyxGrab-update");
+
+    /// <summary>
+    /// Deletes the installer of the last update (~120 MB). Runs at startup, i.e. after setup has started the new version;
+    /// if setup is still finishing, the file is locked and the next start deletes it.
+    /// </summary>
+    public static void DeleteDownloadedSetup()
+    {
+        try { if (Directory.Exists(UpdateDir)) Directory.Delete(UpdateDir, true); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+    }
+
     /// <summary>Inno Setup puts its uninstaller next to the app; the portable zip has none.</summary>
     public static bool IsInstalled => File.Exists(Path.Combine(AppContext.BaseDirectory, "unins000.exe"));
 
@@ -76,7 +88,7 @@ public class UpdateCheckService
     public static async Task<string> DownloadSetupAsync(UpdateInfo u, IProgress<int>? progress, CancellationToken ct = default)
     {
         if (u.SetupUrl == null || u.SetupSha256 == null) throw new InvalidOperationException("no installer in this release");
-        var file = Path.Combine(Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "NyxGrab-update")).FullName, "NyxGrab-Setup.exe");
+        var file = Path.Combine(Directory.CreateDirectory(UpdateDir).FullName, "NyxGrab-Setup.exe");
 
         using var res = await Download.GetAsync(u.SetupUrl, HttpCompletionOption.ResponseHeadersRead, ct);
         res.EnsureSuccessStatusCode();

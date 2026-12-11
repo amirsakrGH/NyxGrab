@@ -39,6 +39,7 @@ public partial class App : Application
         }
         ThreadPool.RegisterWaitForSingleObject(_showSignal,
             (_, _) => Dispatcher.BeginInvoke(TrayService.ShowMainWindow), null, Timeout.Infinite, false);
+        UpdateCheckService.DeleteDownloadedSetup();
 
         DispatcherUnhandledException += (_, ev) =>
         {
