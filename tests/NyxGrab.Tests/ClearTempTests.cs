@@ -40,12 +40,12 @@ public class ClearTempTests
     }
 
     [Fact]
-    public void Unknown_language_falls_back_to_arabic()
+    public void Unknown_language_falls_back_to_english()
     {
         var settings = new SettingsService();
         settings.Current.Language = "fr";
         var loc = new LocalizationService(settings);
         try { loc.Apply(); } catch (NullReferenceException) { } // no WPF Application in tests; only the fallback is checked
-        Assert.Equal("ar", settings.Current.Language);
+        Assert.Equal("en", settings.Current.Language);
     }
 }

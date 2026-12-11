@@ -68,11 +68,17 @@
             <DockPanel LastChildFill="True">
                 <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE711;" Width="30" Height="30"
                         ToolTip="{DynamicResource Str.Later}" Command="{Binding DismissUpdateCommand}"/>
-                <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Height="32" Margin="8,0"
-                        Content="{DynamicResource Str.ViewDownload}" Command="{Binding OpenUpdateCommand}"/>
+                <Button DockPanel.Dock="Right" Height="32" Margin="8,0" Command="{Binding OpenUpdateCommand}">
+                    <Button.Style><Style TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+                        <Setter Property="Content" Value="{DynamicResource Str.ViewDownload}"/>
+                        <Style.Triggers><DataTrigger Binding="{Binding Update.CanInstall}" Value="True">
+                            <Setter Property="Content" Value="{DynamicResource Str.UpdateInstall}"/></DataTrigger></Style.Triggers>
+                    </Style></Button.Style>
+                </Button>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="{DynamicResource Str.UpdateAvailable}" FontWeight="SemiBold"/>
                     <TextBlock Text="{Binding Update.Tag}" Margin="8,0,0,0" Foreground="{DynamicResource AccentBrush}" FlowDirection="LeftToRight"/>
+                    <TextBlock Text="{Binding UpdateStatus}" Margin="12,0,0,0" Foreground="{DynamicResource SubTextBrush}"/>
                 </StackPanel>
             </DockPanel>
         </Border>

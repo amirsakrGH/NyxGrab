@@ -18,6 +18,9 @@ public partial class App : Application
     static Mutex? _instance; // kept in a field so it lives as long as the process
     static EventWaitHandle? _showSignal;
 
+    /// <summary>A verified installer to start once the app has saved its state and let go of its lock.</summary>
+    public static string? InstallerOnExit { get; set; }
+
     [DllImport("user32.dll")]
     static extern bool AllowSetForegroundWindow(int processId);
 
@@ -93,6 +96,15 @@ public partial class App : Application
         if (Services == null) { base.OnExit(e); return; } // the second copy that only woke up the first one
         Services.GetRequiredService<DownloadQueueService>().Shutdown();
         Services.GetRequiredService<TrayService>().Dispose();
+        if (InstallerOnExit is { } setup)
+        {
+            // setup checks this lock (AppMutex) and would refuse to run while it is held
+            _instance?.ReleaseMutex();
+            // /CLOSEAPPLICATIONS: if this process is still exiting, setup waits for it instead of failing on locked files
+            var psi = new System.Diagnostics.ProcessStartInfo(setup) { ArgumentList = { "/SILENT", "/CLOSEAPPLICATIONS", "/relaunch=1" } };
+            try { System.Diagnostics.Process.Start(psi); }
+            catch (System.ComponentModel.Win32Exception ex) { NyxGrab.Helpers.AppLog.Write("could not start the update: " + ex.Message); }
+        }
         base.OnExit(e);
     }
 }

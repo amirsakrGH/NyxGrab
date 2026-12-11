@@ -55,18 +55,18 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty, NotifyCanExecuteChangedFor(nameof(UpdateEngineCommand))] bool _isUpdating;
     public string AppVersion => UpdateCheckService.CurrentVersionText;
     [ObservableProperty] string _appUpdateStatus = "";
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasAppUpdate))] string? _appUpdateUrl;
-    public bool HasAppUpdate => AppUpdateUrl != null;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasAppUpdate))] UpdateInfo? _appUpdate;
+    public bool HasAppUpdate => AppUpdate != null;
 
     [RelayCommand]
     async Task CheckAppUpdateAsync()
     {
         AppUpdateStatus = Ui.Str("Str.Checking");
-        AppUpdateUrl = null;
+        AppUpdate = null;
         try
         {
             var u = await _updates.CheckAsync();
-            AppUpdateUrl = u?.Url;
+            AppUpdate = u;
             AppUpdateStatus = u == null ? Ui.Str("Str.UpToDate") : $"{Ui.Str("Str.UpdateAvailable")}: {u.Tag}";
         }
         catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
@@ -74,10 +74,8 @@ public partial class SettingsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    void OpenAppUpdate()
-    {
-        if (AppUpdateUrl != null) Process.Start(new ProcessStartInfo(AppUpdateUrl) { UseShellExecute = true });
-    }
+    Task OpenAppUpdateAsync() =>
+        AppUpdate is { } u ? MainViewModel.ApplyUpdateAsync(u, s => AppUpdateStatus = s) : Task.CompletedTask;
 
     public string YtDlpPath => ToolPaths.YtDlp;
     public string FfmpegPath => ToolPaths.Ffmpeg;

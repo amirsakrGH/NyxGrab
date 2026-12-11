@@ -49,10 +49,36 @@ public partial class MainViewModel(ThemeService theme, LocalizationService local
         { Helpers.AppLog.Write("update check failed: " + ex.Message); }
     }
 
+    [ObservableProperty] string _updateStatus = "";
+
     [RelayCommand]
-    void OpenUpdate()
+    Task OpenUpdateAsync() => Update is { } u ? ApplyUpdateAsync(u, s => UpdateStatus = s) : Task.CompletedTask;
+
+    /// <summary>
+    /// Installed copy: downloads and checks the installer, then closes; setup installs silently and starts NyxGrab again.
+    /// Unfinished downloads resume after the restart (the queue is saved on exit). Portable copy: opens the release page.
+    /// </summary>
+    public static async Task ApplyUpdateAsync(UpdateInfo u, Action<string> status)
     {
-        if (Update != null) System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Update.Url) { UseShellExecute = true });
+        if (!u.CanInstall)
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(u.Url) { UseShellExecute = true });
+            return;
+        }
+        var text = Ui.Str("Str.UpdateDownloading");
+        status(text);
+        try
+        {
+            App.InstallerOnExit = await UpdateCheckService.DownloadSetupAsync(u, new Progress<int>(p => status($"{text} {p}%")));
+            status(Ui.Str("Str.UpdateInstalling"));
+            Application.Current.Shutdown();
+        }
+        catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException
+                                       or System.IO.IOException or UnauthorizedAccessException)
+        {
+            AppLog.Write("update download failed: " + ex.Message);
+            status(Ui.Str("Str.UpdateFailed"));
+        }
     }
 
     [RelayCommand] void DismissUpdate() => Update = null;

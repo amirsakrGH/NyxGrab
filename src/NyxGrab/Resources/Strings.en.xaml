@@ -102,6 +102,10 @@
     <sys:String x:Key="Str.Later">Later</sys:String>
     <sys:String x:Key="Str.ViewDownload">View and download</sys:String>
     <sys:String x:Key="Str.UpdateAvailable">A new version is available</sys:String>
+    <sys:String x:Key="Str.UpdateInstall">Update now</sys:String>
+    <sys:String x:Key="Str.UpdateDownloading">Downloading update…</sys:String>
+    <sys:String x:Key="Str.UpdateInstalling">Installing…</sys:String>
+    <sys:String x:Key="Str.UpdateFailed">Update failed. Try again, or download it from GitHub.</sys:String>
     <sys:String x:Key="Str.CheckAppUpdatesAuto">Check for app updates at startup</sys:String>
     <sys:String x:Key="Str.CheckUpdates">Check for updates</sys:String>
     <sys:String x:Key="Str.Checking">Checking…</sys:String>

@@ -30,8 +30,9 @@ WizardStyle=modern
 AppMutex=NyxGrab-B6C4F2A1-7E3D-4C59-9A18-5D0E2F7A9B31
 
 [Languages]
-Name: "arabic"; MessagesFile: "compiler:Languages\Arabic.isl"
+; the first entry is used when Windows' language is neither of these
 Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "arabic"; MessagesFile: "compiler:Languages\Arabic.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
@@ -45,12 +46,19 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\NyxGrab.exe"; Tasks: desktopi
 
 [Run]
 Filename: "{app}\NyxGrab.exe"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
+; the app's own updater runs setup with /SILENT /relaunch=1 and expects to be started again
+Filename: "{app}\NyxGrab.exe"; Flags: nowait skipifnotsilent; Check: Relaunch
 
 [CustomMessages]
 arabic.DeleteUserData=هل تريد حذف إعدادات NyxGrab وسجل التحميلات والطابور المحفوظ أيضاً؟%n%nالملفات التي حمّلتها لن تُحذف.
 english.DeleteUserData=Also delete NyxGrab's settings, download history and saved queue?%n%nThe files you downloaded will not be deleted.
 
 [Code]
+function Relaunch: Boolean;
+begin
+  Result := ExpandConstant('{param:relaunch|0}') = '1';
+end;
+
 // The app keeps its data in %LocalAppData%\NyxGrab (settings.json, history.db, logs, updated yt-dlp).
 // Ask before deleting it; the default answer is No, and silent uninstalls never delete it.
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);

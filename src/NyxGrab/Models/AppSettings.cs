@@ -15,7 +15,7 @@ public class AppSettings
 
     // General
     public ThemeChoice Theme { get; set; } = ThemeChoice.System;
-    public string Language { get; set; } = "ar"; // "ar" | "en"
+    public string Language { get; set; } = "en"; // "ar" | "en"
     public string VideoDir { get; set; } = Downloads("Video");
     public string AudioDir { get; set; } = Downloads("Audio");
     public bool WatchClipboard { get; set; } = true;
